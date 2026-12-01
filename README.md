@@ -2,7 +2,9 @@
 
 为 [Dujiao-Next](https://github.com/dujiao-next/dujiao-next) 制作的独立前台模板：分类侧栏、紧凑商品列表、移动端布局与深浅色模式。
 
-基于 **v1.6.1**。模板标识为 **`kaxiaopu`**，安装后可在后台切换，原有 `classic` / `vault` / `atelier` 模板独立保留。
+当前模板包 **1.1.1** 适配 **Dujiao-Next v1.6.1**。模板标识为 **`kaxiaopu`**，安装后可在后台切换，原有 `classic` / `vault` / `atelier` 模板独立保留。
+
+本版改动见 [更新说明](CHANGELOG.md)。
 
 Dujiao-Next v1.5.2 用户请使用[模板包 v1.0.0](https://github.com/LumeSeed/KaXiaoPu/tree/v1.0.0)。
 
@@ -21,8 +23,8 @@ Dujiao-Next v1.5.2 用户请使用[模板包 v1.0.0](https://github.com/LumeSeed
 | --- | --- |
 | 商品分类 | 左侧分类导航、选中状态、商品数量 |
 | 商品列表 | 紧凑列表，展示价格、库存与购买入口 |
-| 商品详情 | 保留标题图标、规格与购买区域，移除独立大图模块 |
-| 个人中心 | 移动端使用侧栏菜单 |
+| 商品详情 | 保留标题图标、规格、购买区域和推广入口，移除独立大图模块 |
+| 个人中心 | 移动端使用侧栏菜单，保留「我的专属价」 |
 | 页脚 | 移动端三列导航 |
 | 外观 | 深色 / 浅色，桌面与手机适配 |
 | 站点信息 | 站名、Logo、商品和分类读取系统配置与接口 |
@@ -38,7 +40,7 @@ Dujiao-Next v1.6.1 的模板需要在源码中注册，不能把一个新目录�
 ```text
 用户前台 → 新增 kaxiaopu 模板及注册
 管理后台 → 新增 kaxiaopu 模板选择项
-后端配置 → 接受并返回 kaxiaopu 模板标识
+后端配置与分类接口 → 接受 kaxiaopu 标识，并按需返回分类商品数量
 ```
 
 接入后重新编译一体化程序。部署仍沿用原站点，不需要另开一个前端服务。
@@ -49,6 +51,7 @@ Dujiao-Next v1.6.1 的模板需要在源码中注册，不能把一个新目录�
 .
 ├── README.md               模板介绍与快速安装
 ├── INSTALL.md              详细构建、部署、恢复和排错
+├── CHANGELOG.md            版本更新和升级说明
 ├── LICENSE                 上游 GPL-3.0 许可证
 ├── THIRD_PARTY_NOTICES.txt  来源与第三方字体说明
 ├── install.py              检查、安装和恢复工具
@@ -97,7 +100,7 @@ python install.py install --project "D:\projects\dujiao-next"
 2. 以 `VITE_FULLSTACK=1` 构建 `frontend/admin` 管理后台。
 3. 将两个 `dist/` 的内容分别复制到 `internal/web/dist/user/` 与 `internal/web/dist/admin/`。
 4. 带 `release,fullstack` 标签编译 Go 程序，备份后按原部署方式发布。
-5. 后台进入 **系统设置 → 模板与展示 → 店面模板**，选择 **kaxiaopu** 并保存。
+5. 后台进入 **系统设置 → 模板与展示 → 店面模板**，选择 **kaxiaopu**。如需在首页显示分类侧栏，将商品布局设为 **列表模式**，然后保存。
 
 **可直接复制的 Windows / Linux 完整命令见 [安装文档](INSTALL.md#编译一体化程序)。**
 
@@ -120,7 +123,7 @@ URL 预览只对当前浏览器生效，正式启用请在后台保存。无需�
 
 撤销源码：使用安装时生成的备份目录运行 `install.py restore`，然后重新编译部署。具体命令见 [恢复与重新安装](INSTALL.md#恢复与重新安装)。
 
-升级 Dujiao-Next 前，需将模板合入目标版本重新验证；不要直接将旧版文件覆盖到新版源码。
+从模板包 1.1.0 升级时，使用干净的 Dujiao-Next v1.6.1 源码，或先用 1.1.0 安装包及其备份撤销旧版接入，再安装 1.1.1。升级 Dujiao-Next 时，需将模板合入目标版本重新验证。
 
 ## 常见问题
 

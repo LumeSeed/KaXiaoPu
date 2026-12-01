@@ -24,13 +24,11 @@ import { DialogRoot, DialogTrigger, DialogPortal, DialogOverlay, DialogContent, 
 import { Layers, Menu, ChevronDown, X } from 'lucide-vue-next'
 import CatalogCategoryTree from './CatalogCategoryTree.vue'
 import { useLocalized } from '../composables/useProduct'
-import { useCategoryProductCounts } from '../composables/useCategoryProductCounts'
 import type { CategoryGroup } from '../utils/category'
-const props = withDefaults(defineProps<{ groups: CategoryGroup[]; selectedCategory: number | null; expandedParentIds: number[]; open?: boolean }>(), { open: undefined })
+const props = withDefaults(defineProps<{ groups: CategoryGroup[]; productCounts: Partial<Record<number, number>>; selectedCategory: number | null; expandedParentIds: number[]; open?: boolean }>(), { open: undefined })
 const emit = defineEmits<{ select: [id: number | null]; toggle: [id: number]; 'update:open': [value: boolean] }>()
 const { t } = useI18n()
 const { getLocalizedText } = useLocalized()
-const productCounts = useCategoryProductCounts(computed(() => props.groups))
 const localOpen = ref(false)
 const open = computed({
   get: () => props.open ?? localOpen.value,

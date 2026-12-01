@@ -1,34 +1,43 @@
 diff --git a/frontend/admin/src/i18n/index.ts b/frontend/admin/src/i18n/index.ts
-index d50ed6003f479db10c88d071a6e4e585c972d930..d230b4c5c809d2f13761b7f12c12c601483f4f84 100644
+index d50ed6003f479db10c88d071a6e4e585c972d930..18ae30d0aca40546741a3d8c2fd1abac31049eda 100644
 --- a/frontend/admin/src/i18n/index.ts
 +++ b/frontend/admin/src/i18n/index.ts
-@@ -3193,6 +3193,8 @@ const messages = {
+@@ -3193,8 +3193,10 @@ const messages = {
            vaultModeDesc: '靛蓝暗色科技风，圆体排版，主打数字礼券质感',
            atelierMode: '精密科技',
            atelierModeDesc: '悬浮胶囊导航、命令搜索中枢、Bento 展位与实时回执式数字商店',
 +          kaxiaopuMode: 'kaxiaopu',
 +          kaxiaopuModeDesc: '简洁数字商城，紧凑商品列表，支持手机端与深浅色模式',
            layoutTitle: '商品布局',
-           layoutSubtitle: '选择经典与精密科技模板下商品列表的排列方式',
+-          layoutSubtitle: '选择经典与精密科技模板下商品列表的排列方式',
++          layoutSubtitle: '选择首页商品的展示方式。卡小铺模板须选择列表模式，首页才会显示分类侧栏。',
            cardMode: '卡片模式',
-@@ -7905,6 +7907,8 @@ const messages = {
+           cardModeDesc: '默认模板，以卡片网格展示商品，适合图片展示型商品',
+           listMode: '列表模式',
+@@ -7905,8 +7907,10 @@ const messages = {
            vaultModeDesc: '靛藍暗色科技風，圓體排版，主打數位禮券質感',
            atelierMode: '精密科技',
            atelierModeDesc: '懸浮膠囊導航、命令檢索中樞、Bento 展位與即時回執式數位商店',
 +          kaxiaopuMode: 'kaxiaopu',
 +          kaxiaopuModeDesc: '簡潔數位商城，緊湊商品列表，支援手機端與深淺色模式',
            layoutTitle: '商品佈局',
-           layoutSubtitle: '選擇經典與精密科技模板下商品列表的排列方式',
+-          layoutSubtitle: '選擇經典與精密科技模板下商品列表的排列方式',
++          layoutSubtitle: '選擇首頁商品的顯示方式。卡小鋪模板須選擇列表模式，首頁才會顯示分類側欄。',
            cardMode: '卡片模式',
-@@ -12617,6 +12621,8 @@ const messages = {
+           cardModeDesc: '預設模板，以卡片網格展示商品，適合圖片展示型商品',
+           listMode: '列表模式',
+@@ -12617,8 +12621,10 @@ const messages = {
            vaultModeDesc: 'Indigo dark-tech look with rounded type, tuned for a digital-voucher feel',
            atelierMode: 'Prism Tech',
            atelierModeDesc: 'Floating dock nav, command search hub, Bento showcase & live receipt checkout',
 +          kaxiaopuMode: 'kaxiaopu',
 +          kaxiaopuModeDesc: 'Compact digital storefront with mobile layouts and light/dark themes',
            layoutTitle: 'Product Layout',
-           layoutSubtitle: 'Choose how the product list is arranged in the Classic and Prism Tech templates',
+-          layoutSubtitle: 'Choose how the product list is arranged in the Classic and Prism Tech templates',
++          layoutSubtitle: 'Choose how products appear on the home page. Select List Mode to show the KaXiaoPu category sidebar on the home page.',
            cardMode: 'Card Mode',
+           cardModeDesc: 'Default template, displays products in a card grid, ideal for image-rich products',
+           listMode: 'List Mode',
 diff --git a/frontend/admin/src/views/admin/Settings.vue b/frontend/admin/src/views/admin/Settings.vue
 index 08cdef7eb6eba315269eec35f6c0e01b218f92cd..2f5c065a948068303650f025b74c6a15be84c1c2 100644
 --- a/frontend/admin/src/views/admin/Settings.vue
@@ -166,6 +175,30 @@ index 75c0c67fd019f2da22e0f1cf809173336a8d6902..17978f6a61651230cf062b50f177c704
  
  // 模板来自异步的站点配置。已有线索（预览覆盖 / 上次访问记住的模板）时立即渲染外壳；
  // 首次访问则等配置返回再渲染，避免先闪一下 classic 外壳。配置加载失败时由首个路由就绪兜底
+diff --git a/frontend/user/src/api/product.ts b/frontend/user/src/api/product.ts
+index 800aea4bddd89ffeca2ab7dee96aaa90a360bb77..a3d3e02685723a724d870e1442da2fb8bca53ca8 100644
+--- a/frontend/user/src/api/product.ts
++++ b/frontend/user/src/api/product.ts
+@@ -1,4 +1,5 @@
+ import { api } from './client'
++import type { PublicCategory } from '../utils/category'
+ 
+ export const productAPI = {
+     list: (params?: any) => api.get('/public/products', { params }),
+@@ -16,6 +17,13 @@ export const bannerAPI = {
+ 
+ export const categoryAPI = {
+     list: (params?: any) => api.get('/public/categories', { params }),
++    listWithProductCounts: async () => {
++        const { data } = await api.get('/public/categories', { params: { include_product_counts: 1 } })
++        return data.data as {
++            categories: PublicCategory[]
++            product_counts?: Partial<Record<number, number>>
++        }
++    },
+ }
+ 
+ export const memberLevelAPI = {
 diff --git a/frontend/user/src/assets/fonts/OFL.txt b/frontend/user/src/assets/fonts/OFL.txt
 new file mode 100644
 index 0000000000000000000000000000000000000000..909a6bf9cfb4849d4468a723cc16ffb7a183bd09
@@ -9475,10 +9508,10 @@ index 0000000000000000000000000000000000000000..8440695aabf69f6e84136fee306d0fb4
 +@font-face { font-family: KaxiaopuInter; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./inter-variable.ttf') format('truetype'); }
 diff --git a/frontend/user/src/components/CatalogCategories.vue b/frontend/user/src/components/CatalogCategories.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..aee2c4a0cd7c3e2020e483bfa37ab00444be9170
+index 0000000000000000000000000000000000000000..abf4d2363c54d98bd8ee07cbe831b3fb4c35523c
 --- /dev/null
 +++ b/frontend/user/src/components/CatalogCategories.vue
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,43 @@
 +<template>
 +  <aside class="catalog-sidebar">
 +    <div class="catalog-desktop">
@@ -9505,13 +9538,11 @@ index 0000000000000000000000000000000000000000..aee2c4a0cd7c3e2020e483bfa37ab004
 +import { Layers, Menu, ChevronDown, X } from 'lucide-vue-next'
 +import CatalogCategoryTree from './CatalogCategoryTree.vue'
 +import { useLocalized } from '../composables/useProduct'
-+import { useCategoryProductCounts } from '../composables/useCategoryProductCounts'
 +import type { CategoryGroup } from '../utils/category'
-+const props = withDefaults(defineProps<{ groups: CategoryGroup[]; selectedCategory: number | null; expandedParentIds: number[]; open?: boolean }>(), { open: undefined })
++const props = withDefaults(defineProps<{ groups: CategoryGroup[]; productCounts: Partial<Record<number, number>>; selectedCategory: number | null; expandedParentIds: number[]; open?: boolean }>(), { open: undefined })
 +const emit = defineEmits<{ select: [id: number | null]; toggle: [id: number]; 'update:open': [value: boolean] }>()
 +const { t } = useI18n()
 +const { getLocalizedText } = useLocalized()
-+const productCounts = useCategoryProductCounts(computed(() => props.groups))
 +const localOpen = ref(false)
 +const open = computed({
 +  get: () => props.open ?? localOpen.value,
@@ -9526,7 +9557,7 @@ index 0000000000000000000000000000000000000000..aee2c4a0cd7c3e2020e483bfa37ab004
 +</script>
 diff --git a/frontend/user/src/components/CatalogCategoryTree.vue b/frontend/user/src/components/CatalogCategoryTree.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..99e89b5b006f3e4f066acb439d2f9e30ace52904
+index 0000000000000000000000000000000000000000..c88c891eebe82b5ba9ff6aef2d7b2a8769cabd96
 --- /dev/null
 +++ b/frontend/user/src/components/CatalogCategoryTree.vue
 @@ -0,0 +1,57 @@
@@ -9570,7 +9601,7 @@ index 0000000000000000000000000000000000000000..99e89b5b006f3e4f066acb439d2f9e30
 +import { getImageUrl } from '../utils/image'
 +import { useLocalized } from '../composables/useProduct'
 +import type { CategoryGroup, PublicCategory } from '../utils/category'
-+const props = defineProps<{ groups: CategoryGroup[]; counts: Record<number, number>; selectedCategory: number | null; expandedParentIds: number[] }>()
++const props = defineProps<{ groups: CategoryGroup[]; counts: Partial<Record<number, number>>; selectedCategory: number | null; expandedParentIds: number[] }>()
 +defineEmits<{ select: [id: number | null]; toggle: [id: number] }>()
 +const { t } = useI18n()
 +const { getLocalizedText } = useLocalized()
@@ -9647,26 +9678,25 @@ index 0000000000000000000000000000000000000000..20c1c9494de5a05ff6ed7b86ceb6f96e
 +</script>
 diff --git a/frontend/user/src/components/StorefrontPrice.vue b/frontend/user/src/components/StorefrontPrice.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..866109634e67b918f68cbb71ebfe08f2481ca863
+index 0000000000000000000000000000000000000000..778c3921140561716f55e181012d336defc95e35
 --- /dev/null
 +++ b/frontend/user/src/components/StorefrontPrice.vue
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,16 @@
 +<template>
-+  <span class="store-price" :title="currency || siteCurrency"><span class="store-price-currency">{{ symbol }}</span><span class="store-price-amount">{{ formatPrice(amount, '') }}</span></span>
++  <span class="store-price">
++    <span class="store-price-amount">{{ displayAmount }}</span>
++    <span v-if="displayAmount !== '-'" class="store-price-currency">{{ ' ' + currencyCode }}</span>
++  </span>
 +</template>
 +
 +<script setup lang="ts">
-+import { useLocalized } from '../composables/useProduct'
 +import { computed } from 'vue'
++import { useLocalized } from '../composables/useProduct'
 +
 +const props = defineProps<{ amount: string | number | null | undefined; currency?: string }>()
 +const { formatPrice, siteCurrency } = useLocalized()
-+const symbol = computed(() => {
-+  const currency = props.currency || siteCurrency.value
-+  try {
-+    return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find(part => part.type === 'currency')?.value || currency
-+  } catch { return currency }
-+})
++const displayAmount = computed(() => formatPrice(props.amount, ''))
++const currencyCode = computed(() => props.currency?.trim().toUpperCase() || siteCurrency.value)
 +</script>
 diff --git a/frontend/user/src/components/StorefrontProductMeta.vue b/frontend/user/src/components/StorefrontProductMeta.vue
 new file mode 100644
@@ -9736,63 +9766,73 @@ index 0000000000000000000000000000000000000000..62dcca7db8f4513a99073ca4732f6eb1
 +  return router.push({ path: isCatalog ? route.path : '/products', query: nextQuery })
 +}
 +</script>
-diff --git a/frontend/user/src/composables/useCategoryProductCounts.ts b/frontend/user/src/composables/useCategoryProductCounts.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..5a6c4b52867967d45e785ce904eb1f228bd2ef22
---- /dev/null
-+++ b/frontend/user/src/composables/useCategoryProductCounts.ts
-@@ -0,0 +1,46 @@
-+import { ref, watch, type Ref } from 'vue'
-+import { productAPI } from '../api/product'
-+import type { CategoryGroup } from '../utils/category'
-+
-+// Public category responses have no counts in v1.5.2. Read pagination totals
-+// with one product per request; never infer totals from the visible page.
-+const cache = new Map<number, { value: number; expiresAt: number }>()
-+const pending = new Map<number, Promise<number | undefined>>()
-+
-+const getCount = (id: number): Promise<number | undefined> => {
-+  const cached = cache.get(id)
-+  if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.value)
-+  const existing = pending.get(id)
-+  if (existing) return existing
-+  const request = productAPI.list({ page: 1, page_size: 1, ...(id ? { category_id: id } : {}) })
-+    .then(response => {
-+      const total = response.data.pagination?.total
-+      if (typeof total !== 'number' || !Number.isInteger(total) || total < 0) return undefined
-+      cache.set(id, { value: total, expiresAt: Date.now() + 60_000 })
-+      return total
-+    })
-+    .catch(() => undefined)
-+    .finally(() => pending.delete(id))
-+  pending.set(id, request)
-+  return request
-+}
-+
-+export function useCategoryProductCounts(groups: Ref<CategoryGroup[]>) {
-+  const counts = ref<Record<number, number>>({})
-+  watch(() => groups.value.flatMap(group => [group.id, ...group.children.map(child => child.id)]).join(','), async (ids, _, onCleanup) => {
-+    let stale = false
-+    onCleanup(() => { stale = true })
-+    counts.value = {}
-+    if (!ids) return
-+    // 0 is the unfiltered total, queried separately to avoid double-counting children.
-+    const queue = [...new Set([0, ...ids.split(',').map(Number)])]
-+    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
-+      while (queue.length && !stale) {
-+        const id = queue.shift()!
-+        const count = await getCount(id)
-+        if (!stale && count !== undefined) counts.value[id] = count
+diff --git a/frontend/user/src/composables/useProductList.ts b/frontend/user/src/composables/useProductList.ts
+index 7c73606bcb3300e0ee02aa778c85aa59c003aaa6..aa9ddd312c1bda43f8a6da22b612dfe42d4a3ac2 100644
+--- a/frontend/user/src/composables/useProductList.ts
++++ b/frontend/user/src/composables/useProductList.ts
+@@ -11,6 +11,7 @@ export interface UseProductListOptions {
+   /** 翻页后滚动到的纵向位置，默认回到页面顶部 */
+   getScrollTop?: () => number
+   categoryRouteName?: string
++  includeCategoryProductCounts?: boolean
+ }
+ 
+ export function useProductList(options: UseProductListOptions = {}) {
+@@ -19,6 +20,7 @@ export function useProductList(options: UseProductListOptions = {}) {
+     homeRouteName = 'home',
+     getScrollTop = () => 0,
+     categoryRouteName = 'category-products',
++    includeCategoryProductCounts = false,
+   } = options
+ 
+   const router = useRouter()
+@@ -27,6 +29,7 @@ export function useProductList(options: UseProductListOptions = {}) {
+   const loading = ref(true)
+   const products = ref<any[]>([])
+   const categories = ref<PublicCategory[]>([])
++  const categoryProductCounts = ref<Partial<Record<number, number>>>({})
+   const selectedCategory = ref<number | null>(null)
+   const searchQuery = ref('')
+   const currentPage = ref(1)
+@@ -166,8 +169,14 @@ export function useProductList(options: UseProductListOptions = {}) {
+ 
+   const loadCategories = async () => {
+     try {
+-      const response = await categoryAPI.list()
+-      categories.value = response.data.data || []
++      if (includeCategoryProductCounts) {
++        const data = await categoryAPI.listWithProductCounts()
++        categories.value = data?.categories ?? []
++        categoryProductCounts.value = data?.product_counts ?? {}
++      } else {
++        const { data } = await categoryAPI.list()
++        categories.value = data.data ?? []
 +      }
-+    }))
-+  }, { immediate: true })
-+  return counts
-+}
+     } catch (error) {
+       console.error('Failed to load categories:', error)
+     }
+@@ -326,6 +335,7 @@ export function useProductList(options: UseProductListOptions = {}) {
+     total,
+     expandedParentIds,
+     categoryGroups,
++    categoryProductCounts,
+     categoryMap,
+     isParentExpanded,
+     toggleParentCategory,
 diff --git a/frontend/user/src/i18n/locales/en-US.json b/frontend/user/src/i18n/locales/en-US.json
-index c28ea1a2b09442351708f8c78417b64e0e032f14..3ddd265cc973cd136130d0e92343c20dd5a6663c 100644
+index c28ea1a2b09442351708f8c78417b64e0e032f14..c188f310441c3df2d8b9ba701cba4b2d1038f664 100644
 --- a/frontend/user/src/i18n/locales/en-US.json
 +++ b/frontend/user/src/i18n/locales/en-US.json
-@@ -1780,5 +1780,23 @@
+@@ -234,6 +234,8 @@
+     "buyNow": "Buy now",
+     "fulfillmentLabel": "Fulfillment",
+     "skuTitle": "Choose SKU",
++    "skuSearch": "Search variants",
++    "skuNoMatches": "No matching variants",
+     "skuRequired": "Please select a SKU before purchase",
+     "skuFallback": "Default SKU",
+     "skuStockUnlimited": "Unlimited stock",
+@@ -1780,5 +1782,23 @@
      "authInvalid": "Credentials mismatch, please try again",
      "authSubmit": "Save and search",
      "authClear": "Clear saved info"
@@ -9817,10 +9857,19 @@ index c28ea1a2b09442351708f8c78417b64e0e032f14..3ddd265cc973cd136130d0e92343c20d
    }
  }
 diff --git a/frontend/user/src/i18n/locales/zh-CN.json b/frontend/user/src/i18n/locales/zh-CN.json
-index 3ec7ba2ba1c55f28c231b2123ed9b10c29f8ee73..a23e0a483066f9ab03e0d56a328ba73faa1f1289 100644
+index 3ec7ba2ba1c55f28c231b2123ed9b10c29f8ee73..9ed5d478fa356a0a5ee92e3cdb2dfb78b52db69e 100644
 --- a/frontend/user/src/i18n/locales/zh-CN.json
 +++ b/frontend/user/src/i18n/locales/zh-CN.json
-@@ -1780,5 +1780,23 @@
+@@ -1748,6 +1748,8 @@
+     "buyNow": "立即购买",
+     "fulfillmentLabel": "交付方式",
+     "skuTitle": "选择规格",
++    "skuSearch": "搜索规格",
++    "skuNoMatches": "没有匹配的规格",
+     "skuRequired": "请选择商品规格后再购买",
+     "skuFallback": "默认规格",
+     "skuStockUnlimited": "库存不限",
+@@ -1780,5 +1782,23 @@
      "label": "购买身份",
      "member": "会员购买",
      "guest": "游客可购"
@@ -9845,10 +9894,19 @@ index 3ec7ba2ba1c55f28c231b2123ed9b10c29f8ee73..a23e0a483066f9ab03e0d56a328ba73f
    }
  }
 diff --git a/frontend/user/src/i18n/locales/zh-TW.json b/frontend/user/src/i18n/locales/zh-TW.json
-index 49d2d7c6242a3bae5737003b5319a8c1ada64471..d68bcda718c6028bc2a7762983d5b1afece4eb8a 100644
+index 49d2d7c6242a3bae5737003b5319a8c1ada64471..dde815c0687d2cef0c0ed6220dc6c852aed5509d 100644
 --- a/frontend/user/src/i18n/locales/zh-TW.json
 +++ b/frontend/user/src/i18n/locales/zh-TW.json
-@@ -1780,5 +1780,23 @@
+@@ -234,6 +234,8 @@
+     "buyNow": "立即購買",
+     "fulfillmentLabel": "交付方式",
+     "skuTitle": "選擇規格",
++    "skuSearch": "搜尋規格",
++    "skuNoMatches": "沒有符合的規格",
+     "skuRequired": "請先選擇商品規格再購買",
+     "skuFallback": "預設規格",
+     "skuStockUnlimited": "庫存不限",
+@@ -1780,5 +1782,23 @@
      "authInvalid": "資訊不匹配，請重新輸入",
      "authSubmit": "保存並查詢",
      "authClear": "清除已保存資訊"
@@ -9874,10 +9932,10 @@ index 49d2d7c6242a3bae5737003b5319a8c1ada64471..d68bcda718c6028bc2a7762983d5b1af
  }
 diff --git a/frontend/user/src/storefront.css b/frontend/user/src/storefront.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..af9639b5bbb06b4ade58ef7c86636ee35f8270dd
+index 0000000000000000000000000000000000000000..aac2fbd040ef8207c2ed23d20a2654867c035a70
 --- /dev/null
 +++ b/frontend/user/src/storefront.css
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,321 @@
 +/* Reference storefront: compact rows, a persistent category rail and quiet surfaces. */
 +:root:where([data-storefront-template="kaxiaopu"]) {
 +  --ui-bg-page: oklch(0.985 0.002 67.8);
@@ -10008,9 +10066,10 @@ index 0000000000000000000000000000000000000000..af9639b5bbb06b4ade58ef7c86636ee3
 +:where(html[data-storefront-template="kaxiaopu"]) .catalog-group-panel { margin-block: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding-bottom: 16px; }
 +:where(html[data-storefront-template="kaxiaopu"]) .catalog-group-panel + .catalog-group-panel { margin-top: 0; }
 +:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading { position: relative; display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 8px 10px 9px 22px; margin: 0 0 8px; overflow: hidden; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ui-bg-soft) 22%, transparent); }
-+:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading::before { content: ''; position: absolute; pointer-events: none; inset: 0 auto 0 0; width: 52px; opacity: .35; background: repeating-linear-gradient(125deg, var(--ui-border) 0 4px, transparent 4px 9px); mask-image: linear-gradient(90deg,#000,transparent); }
-+:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading > span:first-child { display: block; position: absolute; left: 8px; width: 3px; height: 18px; border-radius: 2px; background: var(--ui-accent); }
-+:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading h2 { font-size: 13px; font-weight: 650; line-height: 20px; }
++:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading::before { content: ''; position: absolute; pointer-events: none; inset: 0 auto 0 0; width: 60px; background: repeating-linear-gradient(126deg, color-mix(in srgb, var(--ui-text-primary) 19%, transparent) 0 4px, transparent 4px 10px); mask-image: linear-gradient(90deg, #000 0 20%, transparent 100%); }
++:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading > span:first-child { display: block; position: absolute; left: 7px; width: 4px; height: 19px; border-radius: 3px; background: var(--ui-text-primary); }
++:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading > :is(img, h2) { position: relative; }
++:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading h2 { font-size: 13px; font-weight: 700; line-height: 20px; }
 +:where(html[data-storefront-template="kaxiaopu"]) .catalog-section-heading > span:last-child { margin-left: auto; min-width: 24px; padding: 0 5px; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-bg-soft); color: var(--ui-text-muted); font-size: 11px; font-weight: 600; text-align: center; line-height: 19px; }
 +:where(html[data-storefront-template="kaxiaopu"]) .catalog-product-list { margin-left: 22px; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-product-row { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center; min-height: 78px; gap: 10px; padding: 8px 0 8px 2px; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--ui-border) 44%, transparent); border-radius: 0; background: transparent; box-shadow: none; animation: none; transition: background 140ms ease; }
@@ -10035,7 +10094,7 @@ index 0000000000000000000000000000000000000000..af9639b5bbb06b4ade58ef7c86636ee3
 +:where(html[data-storefront-template="kaxiaopu"]) .store-product-tags { display: flex; gap: 6px; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-product-actions { display: flex; align-items: center; justify-content: flex-end; min-width: 140px; gap: 8px; padding: 0 0 0 4px; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-product-actions > svg { display: none; }
-+:where(html[data-storefront-template="kaxiaopu"]) .store-price { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
++:where(html[data-storefront-template="kaxiaopu"]) .store-price { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-price-amount { color: var(--ui-text-primary); font-size: 15px; font-weight: 700; line-height: 1.5; letter-spacing: -.025em; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-price-currency { color: var(--ui-text-muted); font-size: 10px; font-weight: 500; }
 +:where(html[data-storefront-template="kaxiaopu"]) .store-buy-button, :where(html[data-storefront-template="kaxiaopu"]) .storefront-ui .store-buy-button[data-slot=button] { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 60px; min-height: 30px; height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer; box-shadow: none; }
@@ -10991,10 +11050,10 @@ index 0000000000000000000000000000000000000000..a2b537972c1048d76f7544978db15b4c
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/Home.vue b/frontend/user/src/templates/kaxiaopu/Home.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec3cb81739
+index 0000000000000000000000000000000000000000..5079bea594a4be99ea12c0644cce268bf208cd60
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/Home.vue
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,332 @@
 +<template>
 +  <div class="store-catalog">
 +    <!-- 站长配置的横幅轮播（两种模式共用，顶部展示） -->
@@ -11006,6 +11065,7 @@ index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec
 +        <div class="catalog-layout grid items-start gap-5 lg:grid-cols-[300px_1fr] lg:gap-4">
 +          <VaultCategorySidebar
 +            :category-groups="categoryGroups"
++            :product-counts="categoryProductCounts"
 +            :selected-category="selectedCategory"
 +            :expanded-parent-ids="expandedParentIds"
 +            @select="selectCategory"
@@ -11162,6 +11222,7 @@ index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec
 +import { useLocalized } from '../../composables/useProduct'
 +import { useProductList } from '../../composables/useProductList'
 +import { useProductListGroups } from '../../composables/useProductListGroups'
++import { isSoldOutProduct, soldOutLast, soldOutLastByCategory } from './stockOrder'
 +import { usePageSeo } from '../../composables/usePageSeo'
 +import { useAppStore } from '../../stores/app'
 +import VaultProductCard from './components/VaultProductCard.vue'
@@ -11197,6 +11258,7 @@ index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec
 +  totalPages: listTotalPages,
 +  expandedParentIds,
 +  categoryGroups,
++  categoryProductCounts,
 +  categoryMap: listCategoryMap,
 +  selectCategory,
 +  toggleParentCategory,
@@ -11204,9 +11266,13 @@ index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec
 +  clearSearch,
 +  initialize: listInitialize,
 +  cleanup: listCleanup,
-+} = useProductList({ pageSize: 20, homeRouteName: 'home' })
++} = useProductList({ pageSize: 20, homeRouteName: 'home', includeCategoryProductCounts: true })
 +
-+const listProductGroups = useProductListGroups(listProducts, listCategoryMap)
++const groupedProducts = useProductListGroups(listProducts, listCategoryMap)
++const listProductGroups = computed(() => groupedProducts.value.map(group => ({
++  ...group,
++  products: soldOutLast(group.products, product => isSoldOutProduct(product)),
++})))
 +
 +const listPageWindow = computed(() => {
 +  const total = listTotalPages.value
@@ -11263,7 +11329,7 @@ index 0000000000000000000000000000000000000000..f2d42d0f248ea7d00159d057b01ce8ec
 +  productsLoading.value = true
 +  try {
 +    const res = await productAPI.list({ page: 1, page_size: 15 })
-+    products.value = res.data.data || []
++    products.value = soldOutLastByCategory(res.data.data || [])
 +  } catch (err) {
 +    console.error('Failed to load products:', err)
 +  } finally {
@@ -11858,10 +11924,10 @@ index 0000000000000000000000000000000000000000..f0af325b3b97bf81e4bf48c6724153a4
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/PersonalCenter.vue b/frontend/user/src/templates/kaxiaopu/PersonalCenter.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..b2db2621aa644b8d9c11b2d6317eeff3953c4bb3
+index 0000000000000000000000000000000000000000..32e4ae70edc93c5ab449a52d7e7909356dcf0770
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/PersonalCenter.vue
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,256 @@
 +<template>
 +  <div class="store-page store-page-personalcenter mx-auto w-full max-w-[1180px] px-6 pb-10 pt-[22px]">
 +    <!-- 账户头部 -->
@@ -12005,6 +12071,42 @@ index 0000000000000000000000000000000000000000..b2db2621aa644b8d9c11b2d6317eeff3
 +            </div>
 +          </div>
 +
++          <!-- 我的专属价：独立于会员等级，没有专属价时不渲染 -->
++          <div v-if="exclusivePriceItems.length > 0" class="rounded-xl border bg-card p-[22px]">
++            <div class="mb-1 flex items-center gap-2">
++              <BadgePercent class="h-5 w-5 text-[color:var(--gold-strong)]" />
++              <h3 class="text-lg font-bold">{{ t('personalCenter.exclusivePrice.title') }}</h3>
++              <span v-if="hasMoreExclusivePrices" class="text-[12.5px] text-muted-foreground">{{ t('personalCenter.exclusivePrice.total', { n: exclusivePriceItems.length }) }}</span>
++            </div>
++            <p class="mb-4 text-[12.5px] text-muted-foreground">{{ t('personalCenter.exclusivePrice.hint') }}</p>
++            <div class="grid grid-cols-1 gap-2.5">
++              <div
++                v-for="item in visibleExclusivePriceItems"
++                :key="item.key"
++                class="flex flex-wrap items-center justify-between gap-3.5 rounded-lg border p-4"
++              >
++                <div class="min-w-0">
++                  <RouterLink
++                    v-if="item.to"
++                    :to="item.to"
++                    class="block truncate text-sm font-bold hover:text-primary"
++                  >{{ item.title }}</RouterLink>
++                  <span v-else class="block truncate text-sm font-bold text-muted-foreground">{{ item.title }}</span>
++                  <div v-if="item.skuText" class="mt-0.5 truncate text-[12.5px] text-muted-foreground">{{ item.skuText }}</div>
++                  <div v-if="item.unavailable" class="mt-0.5 text-[12.5px] text-muted-foreground">{{ t('personalCenter.exclusivePrice.unavailable') }}</div>
++                </div>
++                <div class="flex-none text-base font-extrabold tabular-nums text-[color:var(--gold-strong)]">{{ item.priceText }}</div>
++              </div>
++            </div>
++            <div v-if="hasMoreExclusivePrices" class="mt-3 text-center">
++              <Button variant="ghost" size="sm" class="rounded-full" @click="toggleExclusivePrices">
++                {{ exclusivePriceExpanded
++                  ? t('personalCenter.exclusivePrice.collapse')
++                  : t('personalCenter.exclusivePrice.showAll', { n: exclusivePriceItems.length }) }}
++              </Button>
++            </div>
++          </div>
++
 +          <!-- 最近订单 -->
 +          <div class="rounded-xl border bg-card p-[22px]">
 +            <div class="mb-4 flex items-center justify-between gap-3.5">
@@ -12056,7 +12158,7 @@ index 0000000000000000000000000000000000000000..b2db2621aa644b8d9c11b2d6317eeff3
 +<script setup lang="ts">
 +import { useI18n } from 'vue-i18n'
 +import PersonalCenterMobileMenu from '../../components/PersonalCenterMobileMenu.vue'
-+import { Crown, ShoppingBag, ShieldCheck, Percent } from 'lucide-vue-next'
++import { Crown, ShoppingBag, ShieldCheck, Percent, BadgePercent } from 'lucide-vue-next'
 +import { Badge } from '@/components/ui/badge'
 +import { Button } from '@/components/ui/button'
 +import { getImageUrl } from '../../utils/image'
@@ -12078,15 +12180,16 @@ index 0000000000000000000000000000000000000000..b2db2621aa644b8d9c11b2d6317eeff3
 +const {
 +  userProfileStore, canAccessResellerConsole, visibleSectionItems, currentSection, globalAlert,
 +  displayInitial, switchSection, statusLabel, statusVariant, formatMoney, formatDate,
-+  emailVerifiedLabel, emailVerifiedVariant, discountText, isImagePath, levelName,
++  emailVerifiedLabel, emailVerifiedVariant, discountText, isImagePath, levelName, exclusivePriceItems,
++  visibleExclusivePriceItems, hasMoreExclusivePrices, exclusivePriceExpanded, toggleExclusivePrices,
 +} = usePersonalCenter(() => props.section)
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/ProductDetail.vue b/frontend/user/src/templates/kaxiaopu/ProductDetail.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb53e2e2a4
+index 0000000000000000000000000000000000000000..e225268fe7315d27a3c24727585cf955eff04062
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/ProductDetail.vue
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,307 @@
 +<template>
 +  <div class="store-page store-page-productdetail mx-auto w-full max-w-[1180px] px-6 pb-6">
 +    <!-- Loading -->
@@ -12210,9 +12313,10 @@ index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb
 +          <!-- 规格 -->
 +          <div v-if="activeSkus.length" class="my-5">
 +            <div class="mb-2.5 text-[13px] font-bold uppercase tracking-[0.04em] text-muted-foreground">{{ t('productDetail.skuTitle') }}</div>
-+            <div class="flex flex-wrap gap-2.5">
++            <SkuPicker v-if="activeSkus.length > 6" :key="product.id" v-model="selectedSkuId" :options="skuOptions" />
++            <div v-else class="flex flex-wrap gap-2.5">
 +              <button
-+                v-for="sku in activeSkus"
++                v-for="sku in displaySkus"
 +                :key="sku.id"
 +                type="button"
 +                class="flex min-w-[86px] flex-col items-start gap-0.5 rounded-sm border-2 px-4 py-2.5 text-sm font-semibold"
@@ -12252,6 +12356,10 @@ index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb
 +              <Button class="h-12 flex-1 rounded-full text-[17px] font-bold" :disabled="!canPurchase" @click="buyNow"><Zap /> {{ t('productDetail.buyNow') }}</Button>
 +              <Button variant="outline" class="h-12 rounded-full text-[17px] font-bold" :disabled="!canPurchase" @click="addToCart"><ShoppingCart /> {{ t('productDetail.addToCart') }}</Button>
 +            </template>
++            <div v-if="canShareAffiliateLink" class="w-full space-y-1">
++              <Button variant="ghost" class="h-10 w-full rounded-full text-[15px] font-semibold" @click="copyAffiliateLink"><Link2 /> {{ t('productDetail.copyAffiliateLink') }}</Button>
++              <p v-if="affiliateRateHint" class="text-center text-xs text-muted-foreground">{{ affiliateRateHint }}</p>
++            </div>
 +          </div>
 +
 +
@@ -12310,10 +12418,13 @@ index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb
 +<script setup lang="ts">
 +import StorefrontPrice from '../../components/StorefrontPrice.vue'
 +import StorefrontProductMeta from '../../components/StorefrontProductMeta.vue'
-+import { onUnmounted, ref } from 'vue'
++import { computed, onUnmounted, ref } from 'vue'
++import SkuPicker from './components/SkuPicker.vue'
++import { resolveSkuAvailableStock } from '../../utils/publicStock'
++import { soldOutLast } from './stockOrder'
 +import { useI18n } from 'vue-i18n'
 +import {
-+  AlertCircle, ArrowLeft, ChevronRight, Minus, Package, Plus,
++  AlertCircle, ArrowLeft, ChevronRight, Link2, Minus, Package, Plus,
 +  RotateCw, ShoppingCart, Tag, Zap,
 +} from 'lucide-vue-next'
 +import { Button } from '@/components/ui/button'
@@ -12360,11 +12471,24 @@ index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb
 +  categoryName,
 +  backToListTo,
 +  addToCart, buyNow, goLogin, loadProduct,
++  canShareAffiliateLink, copyAffiliateLink, affiliateRateHint,
 +  mobileBarShowMemberPrice, mobileBarMemberPriceDisplay,
 +  mobileBarShowSkuPromotionPrice, mobileBarSkuPromotionPriceDisplay,
 +  mobileBarShowSkuPrice, mobileBarSkuPriceDisplay,
 +  mobileBarShowProductPromotionPrice, mobileBarProductPromotionPriceDisplay, mobileBarProductPriceDisplay,
 +} = useProductDetail({ onLoaded: () => setupMobileBarObserver() })
++
++const displaySkus = computed(() => soldOutLast<{ id: number | string }>(
++  activeSkus.value,
++  sku => resolveSkuAvailableStock(product.value, sku) === 0,
++))
++
++const skuOptions = computed(() => displaySkus.value.map(sku => ({
++  id: normalizeSkuId(sku.id),
++  label: skuDisplayText(sku),
++  stock: skuStockText(sku),
++  disabled: !isSkuPurchasable(sku),
++})))
 +
 +onUnmounted(() => {
 +  if (observer) {
@@ -12375,10 +12499,10 @@ index 0000000000000000000000000000000000000000..09ab097a3ca6a58ac40b13d72dfd59cb
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/Products.vue b/frontend/user/src/templates/kaxiaopu/Products.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313aea8faf34
+index 0000000000000000000000000000000000000000..42c61a7b30dedebbf1f198205e1f7e7a8de4d316
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/Products.vue
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,167 @@
 +<template>
 +  <div class="store-page store-page-products mx-auto w-full max-w-[1180px] px-6 pb-6">
 +    <nav class="flex items-center gap-1.5 py-5 pb-1 text-[13.5px] font-semibold text-muted-foreground">
@@ -12406,6 +12530,7 @@ index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313a
 +        <!-- 分类：使用 VaultCategorySidebar，移动端自动变横向 chips -->
 +        <VaultCategorySidebar
 +          :category-groups="categoryGroups"
++          :product-counts="categoryProductCounts"
 +          :selected-category="selectedCategory"
 +          :expanded-parent-ids="expandedParentIds"
 +          @select="selectCategory"
@@ -12422,7 +12547,7 @@ index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313a
 +        <template v-else-if="products.length">
 +          <div class="store-product-grid grid gap-4 grid-cols-[repeat(auto-fill,minmax(228px,1fr))]">
 +            <VaultProductCard
-+              v-for="(product, idx) in products"
++              v-for="(product, idx) in displayProducts"
 +              :key="product.id"
 +              :product="product"
 +              :index="idx"
@@ -12467,6 +12592,7 @@ index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313a
 +import { ChevronLeft, ChevronRight, PackageOpen, Search, SearchX, X } from 'lucide-vue-next'
 +import { Button } from '@/components/ui/button'
 +import { useProductList } from '../../composables/useProductList'
++import { soldOutLastByCategory } from './stockOrder'
 +import { usePageSeo } from '../../composables/usePageSeo'
 +import { useLocalized } from '../../composables/useProduct'
 +import type { PublicCategory } from '../../utils/category'
@@ -12494,6 +12620,7 @@ index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313a
 +  totalPages,
 +  expandedParentIds,
 +  categoryGroups,
++  categoryProductCounts,
 +  categoryMap,
 +  selectCategory,
 +  toggleParentCategory,
@@ -12501,7 +12628,9 @@ index 0000000000000000000000000000000000000000..eeb899033a5a2fd59ea65371d114313a
 +  clearSearch,
 +  initialize,
 +  cleanup,
-+} = useProductList({ pageSize: 12, homeRouteName: 'products' })
++} = useProductList({ pageSize: 12, homeRouteName: 'products', includeCategoryProductCounts: true })
++
++const displayProducts = computed(() => soldOutLastByCategory(products.value))
 +
 +const catName = (cat: PublicCategory) => getLocalizedText(cat.name) || cat.slug || ''
 +
@@ -13348,6 +13477,241 @@ index 0000000000000000000000000000000000000000..3b3343f79510ffddcbe22050118e9242
 +
 +const { loading, errMsg, continueAfterLogin, cancelInvite } = useTelegramCallback()
 +</script>
+diff --git a/frontend/user/src/templates/kaxiaopu/components/SkuPicker.vue b/frontend/user/src/templates/kaxiaopu/components/SkuPicker.vue
+new file mode 100644
+index 0000000000000000000000000000000000000000..929f6447ae6b76c13c26b120c67828022a7b99ef
+--- /dev/null
++++ b/frontend/user/src/templates/kaxiaopu/components/SkuPicker.vue
+@@ -0,0 +1,229 @@
++<template>
++  <component :is="mobile ? DialogRoot : PopoverRoot" v-model:open="open">
++    <component :is="mobile ? DialogTrigger : PopoverTrigger" as-child>
++      <button type="button" class="kxp-sku-trigger" :aria-label="triggerLabel">
++        <span class="kxp-sku-label">{{ selected?.label || t('productDetail.skuTitle') }}</span>
++        <span v-if="selected" class="kxp-sku-stock">{{ selected.stock }}</span>
++        <ChevronDown :size="16" aria-hidden="true" />
++      </button>
++    </component>
++    <component :is="mobile ? DialogPortal : PopoverPortal">
++      <DialogOverlay v-if="mobile" class="kxp-sku-backdrop" />
++      <component
++        :is="mobile ? DialogContent : PopoverContent"
++        :class="['kxp-sku-panel', mobile ? 'kxp-sku-sheet' : 'kxp-sku-popover']"
++        v-bind="mobile ? { 'aria-describedby': undefined } : { align: 'start', sideOffset: 6, collisionPadding: 12, 'aria-label': t('productDetail.skuTitle') }"
++        @open-auto-focus="focusPanel"
++      >
++        <div v-if="mobile" class="kxp-sku-heading">
++          <DialogTitle>{{ t('productDetail.skuTitle') }}</DialogTitle>
++          <button ref="closeButton" type="button" :aria-label="t('announcement.close')" @click="open = false">
++            <X :size="19" />
++          </button>
++        </div>
++        <label class="kxp-sku-search">
++          <Search :size="16" aria-hidden="true" />
++          <input ref="search" v-model="query" type="search" :aria-label="t('productDetail.skuSearch')" :placeholder="t('productDetail.skuSearch')" autocomplete="off" />
++        </label>
++        <div class="kxp-sku-list">
++          <button v-for="option in filtered" :key="option.id" type="button" class="kxp-sku-row" :aria-pressed="option.id === modelValue" :disabled="option.disabled" @click="select(option)">
++            <span class="kxp-sku-label">{{ option.label }}</span>
++            <Check v-if="option.id === modelValue" :size="15" aria-hidden="true" />
++            <span class="kxp-sku-stock">{{ option.stock }}</span>
++          </button>
++          <p v-if="filtered.length === 0" role="status" class="kxp-sku-empty">{{ t('productDetail.skuNoMatches') }}</p>
++        </div>
++      </component>
++    </component>
++  </component>
++</template>
++
++<script setup lang="ts">
++import { computed, ref, watch } from 'vue'
++import { useI18n } from 'vue-i18n'
++import { useMediaQuery } from '@vueuse/core'
++import { Check, ChevronDown, Search, X } from 'lucide-vue-next'
++import {
++  DialogRoot, DialogTrigger, DialogPortal, DialogOverlay, DialogContent, DialogTitle,
++  PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent,
++} from 'reka-ui'
++
++interface SkuOption {
++  id: number
++  label: string
++  stock: string
++  disabled: boolean
++}
++
++const props = defineProps<{ options: SkuOption[]; modelValue: number }>()
++const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
++const { t } = useI18n()
++const mobile = useMediaQuery('(max-width: 767px)')
++const open = ref(false)
++const query = ref('')
++const search = ref<HTMLInputElement>()
++const closeButton = ref<HTMLButtonElement>()
++const selected = computed(() => props.options.find(option => option.id === props.modelValue))
++const triggerLabel = computed(() => [t('productDetail.skuTitle'), selected.value?.label, selected.value?.stock].filter(Boolean).join(' · '))
++const filtered = computed(() => {
++  const keyword = query.value.trim().toLocaleLowerCase()
++  return props.options.filter(option => option.label.toLocaleLowerCase().includes(keyword))
++})
++
++watch(mobile, () => { open.value = false })
++watch(open, () => { query.value = '' }, { flush: 'sync' })
++
++function focusPanel(event: Event) {
++  event.preventDefault()
++  if (mobile.value) closeButton.value?.focus()
++  else search.value?.focus()
++}
++
++function select(option: SkuOption) {
++  if (option.disabled) return
++  emit('update:modelValue', option.id)
++  open.value = false
++}
++</script>
++
++<style>
++.kxp-sku-trigger,.kxp-sku-panel {
++  color: var(--color-foreground);
++  background: var(--color-card);
++  border: 1px solid var(--hairline-strong, var(--color-border));
++  border-radius: 10px;
++}
++
++.kxp-sku-trigger,.kxp-sku-row {
++  display: flex;
++  align-items: center;
++  gap: .55rem;
++  width: 100%;
++  min-width: 0;
++  min-height: 44px;
++  padding: .6rem .85rem;
++  text-align: start;
++  font-size: .9rem;
++}
++
++.kxp-sku-label {
++  min-width: 0;
++  overflow-wrap: anywhere;
++  font-weight: 600;
++}
++
++.kxp-sku-stock {
++  margin-inline-start: auto;
++  flex-shrink: 0;
++  font-size: .78rem;
++  color: var(--color-muted-foreground);
++}
++
++.kxp-sku-trigger svg,.kxp-sku-row svg {
++  flex-shrink: 0;
++}
++
++.kxp-sku-panel {
++  display: flex;
++  flex-direction: column;
++  overflow: hidden;
++  z-index: 101;
++  box-shadow: 0 10px 32px #0002;
++}
++
++.kxp-sku-popover {
++  width: var(--reka-popover-trigger-width);
++  max-height: min(340px,var(--reka-popover-content-available-height));
++}
++
++.kxp-sku-backdrop {
++  position: fixed;
++  inset: 0;
++  background: #0006;
++  z-index: 100;
++}
++
++.kxp-sku-sheet {
++  position: fixed;
++  inset: auto 0 0;
++  max-height: 76dvh;
++  border-radius: 18px 18px 0 0;
++  padding-bottom: env(safe-area-inset-bottom);
++}
++
++.kxp-sku-heading {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  padding: .3rem .6rem 0 1rem;
++  font-weight: 700;
++}
++
++.kxp-sku-heading button {
++  display: grid;
++  place-items: center;
++  width: 44px;
++  height: 44px;
++}
++
++.kxp-sku-search {
++  display: flex;
++  align-items: center;
++  flex: none;
++  gap: .55rem;
++  margin: .6rem;
++  padding-inline: .7rem;
++  border: 1px solid var(--color-border);
++  border-radius: 7px;
++  color: var(--color-muted-foreground);
++}
++
++.kxp-sku-search:focus-within {
++  border-color: color-mix(in srgb,var(--color-muted-foreground) 55%,var(--color-border));
++}
++
++.kxp-sku-search input {
++  width: 100%;
++  min-width: 0;
++  height: 40px;
++  background: transparent;
++  color: var(--color-foreground);
++  font-size: 1rem;
++  outline: none;
++}
++
++.kxp-sku-list {
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  min-height: 0;
++  padding: 0 .3rem .3rem;
++}
++
++.kxp-sku-row {
++  border-radius: 6px;
++}
++
++.kxp-sku-row[aria-pressed=true],.kxp-sku-row:hover:enabled {
++  background: var(--color-muted);
++}
++
++.kxp-sku-row:disabled {
++  opacity: .5;
++}
++
++.kxp-sku-empty {
++  margin: 1rem;
++  text-align: center;
++  color: var(--color-muted-foreground);
++}
++
++.kxp-sku-panel .kxp-sku-search input:focus-visible {
++  outline: none!important;
++  box-shadow: none;
++}
++
++.kxp-sku-panel.kxp-sku-sheet {
++  border-bottom-left-radius: 0;
++  border-bottom-right-radius: 0;
++}
++</style>
 diff --git a/frontend/user/src/templates/kaxiaopu/components/VaultBannerHero.vue b/frontend/user/src/templates/kaxiaopu/components/VaultBannerHero.vue
 new file mode 100644
 index 0000000000000000000000000000000000000000..62dabb3691ac5a68ac06a8a1398ab89352a4e485
@@ -13480,17 +13844,17 @@ index 0000000000000000000000000000000000000000..62dabb3691ac5a68ac06a8a1398ab893
 +</style>
 diff --git a/frontend/user/src/templates/kaxiaopu/components/VaultCategorySidebar.vue b/frontend/user/src/templates/kaxiaopu/components/VaultCategorySidebar.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..91e5ed73da67552235e27fc537ab6e5362fa9f4c
+index 0000000000000000000000000000000000000000..77454fe1f1f25254bd8711e83bb2d9351cc3ae21
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/components/VaultCategorySidebar.vue
 @@ -0,0 +1,9 @@
 +<template>
-+  <CatalogCategories :groups="categoryGroups" :selected-category="selectedCategory" :expanded-parent-ids="expandedParentIds" @select="$emit('select', $event)" @toggle="$emit('toggle', $event)" />
++  <CatalogCategories :groups="categoryGroups" :product-counts="productCounts" :selected-category="selectedCategory" :expanded-parent-ids="expandedParentIds" @select="$emit('select', $event)" @toggle="$emit('toggle', $event)" />
 +</template>
 +<script setup lang="ts">
 +import CatalogCategories from '../../../components/CatalogCategories.vue'
 +import type { CategoryGroup } from '../../../utils/category'
-+defineProps<{ categoryGroups: CategoryGroup[]; selectedCategory: number | null; expandedParentIds: number[] }>()
++defineProps<{ categoryGroups: CategoryGroup[]; productCounts: Partial<Record<number, number>>; selectedCategory: number | null; expandedParentIds: number[] }>()
 +defineEmits<{ select: [id: number | null]; toggle: [id: number] }>()
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/components/VaultCheckoutSteps.vue b/frontend/user/src/templates/kaxiaopu/components/VaultCheckoutSteps.vue
@@ -14193,10 +14557,10 @@ index 0000000000000000000000000000000000000000..397a9825e2f56f6c6c7dbdd512da57ff
 +</script>
 diff --git a/frontend/user/src/templates/kaxiaopu/components/VaultProductQuickBuy.vue b/frontend/user/src/templates/kaxiaopu/components/VaultProductQuickBuy.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..3ee4162c3b48acb61163499fe75dcf268a532bca
+index 0000000000000000000000000000000000000000..77331941e73e4bcd9a4968f85f01655723d1caec
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/components/VaultProductQuickBuy.vue
-@@ -0,0 +1,916 @@
+@@ -0,0 +1,922 @@
 +<template>
 +  <Teleport to="body">
 +    <!-- Overlay -->
@@ -14406,7 +14770,7 @@ index 0000000000000000000000000000000000000000..3ee4162c3b48acb61163499fe75dcf26
 +              </div>
 +              <div class="flex flex-wrap gap-2">
 +                <button
-+                  v-for="sku in activeSkus"
++                  v-for="sku in displaySkus"
 +                  :key="sku.id"
 +                  type="button"
 +                  class="rounded-lg border px-3 py-1.5 text-[13px] transition-all"
@@ -14543,6 +14907,7 @@ index 0000000000000000000000000000000000000000..3ee4162c3b48acb61163499fe75dcf26
 +import { normalizeSkuId, buildSkuDisplayText } from '@/utils/sku'
 +import { resolveSkuAvailableStock, resolveSkuStockDisplay, type PublicStockDisplay } from '@/utils/publicStock'
 +import { useLocalized, useProductLabels } from '@/composables/useProduct'
++import { soldOutLast } from '../stockOrder'
 +import { toast } from '@/composables/useToast'
 +import { X, Image as ImageIcon, Tag, Minus, Plus, ShoppingCart } from 'lucide-vue-next'
 +import { Button } from '@/components/ui/button'
@@ -14621,6 +14986,11 @@ index 0000000000000000000000000000000000000000..3ee4162c3b48acb61163499fe75dcf26
 +  const rows = Array.isArray(props.product?.skus) ? props.product.skus : []
 +  return rows.filter((sku: any) => Boolean(sku?.is_active))
 +})
++
++const displaySkus = computed(() => soldOutLast<{ id: number | string }>(
++  activeSkus.value,
++  sku => resolveSkuAvailableStock(props.product, sku) === 0,
++))
 +
 +const selectedSku = computed(() => {
 +  if (selectedSkuId.value <= 0) return null
@@ -15115,7 +15485,7 @@ index 0000000000000000000000000000000000000000..3ee4162c3b48acb61163499fe75dcf26
 +</style>
 diff --git a/frontend/user/src/templates/kaxiaopu/layout/VaultLayout.vue b/frontend/user/src/templates/kaxiaopu/layout/VaultLayout.vue
 new file mode 100644
-index 0000000000000000000000000000000000000000..a8efba26d316ca6fd4c9a73f8cbf2b7370a21949
+index 0000000000000000000000000000000000000000..b703a369bdf796096217874d52f3cfa5404335fc
 --- /dev/null
 +++ b/frontend/user/src/templates/kaxiaopu/layout/VaultLayout.vue
 @@ -0,0 +1,248 @@
@@ -15126,7 +15496,7 @@ index 0000000000000000000000000000000000000000..a8efba26d316ca6fd4c9a73f8cbf2b73
 +      <div class="mx-auto flex h-[70px] w-full max-w-[1180px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
 +        <RouterLink class="store-brand inline-flex min-w-0 items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.02em] text-foreground" to="/" :title="brandName">
 +          <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-8 max-w-[120px] object-contain sm:max-w-[160px]" />
-+          <span v-else class="store-brand-mark" aria-hidden="true">{{ brandName.slice(0, 1) }}</span><span class="store-brand-name truncate">{{ brandName }}</span>
++          <span v-else-if="appStore.config" class="store-brand-mark" aria-hidden="true">{{ brandName.slice(0, 1) }}</span><span class="store-brand-name truncate">{{ brandName }}</span>
 +        </RouterLink>
 +
 +        <StorefrontSearch />
@@ -15367,6 +15737,56 @@ index 0000000000000000000000000000000000000000..a8efba26d316ca6fd4c9a73f8cbf2b73
 +  document.body.classList.remove('kaxiaopu-tokens')
 +})
 +</script>
+diff --git a/frontend/user/src/templates/kaxiaopu/stockOrder.ts b/frontend/user/src/templates/kaxiaopu/stockOrder.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e3b3a572cd10344b72c939fe5c5b20b1551cda6
+--- /dev/null
++++ b/frontend/user/src/templates/kaxiaopu/stockOrder.ts
+@@ -0,0 +1,44 @@
++export function isSoldOutProduct(product: { is_sold_out?: boolean; stock_status?: string }): boolean {
++  return product.is_sold_out === true || product.stock_status === 'out_of_stock'
++}
++
++export function soldOutLast<T>(items: readonly T[], isSoldOut: (item: T) => boolean): T[] {
++  const available: T[] = []
++  const soldOut: T[] = []
++  for (const item of items) {
++    const destination = isSoldOut(item) ? soldOut : available
++    destination.push(item)
++  }
++  return available.concat(soldOut)
++}
++
++interface CategorizedProduct {
++  id: number
++  category_id?: number
++  category?: { id: number } | null
++  is_sold_out?: boolean
++  stock_status?: string
++}
++
++// The card view has no category headers. Preserve the category of each card slot.
++export function soldOutLastByCategory<T extends CategorizedProduct>(products: readonly T[]): T[] {
++  const categories = new Map<number, { items: T[]; next: number }>()
++  const categoryId = (product: T) => product.category_id || product.category?.id || 0
++
++  for (const product of products) {
++    const id = categoryId(product)
++    let category = categories.get(id)
++    if (!category) {
++      category = { items: [], next: 0 }
++      categories.set(id, category)
++    }
++    category.items.push(product)
++  }
++  for (const category of categories.values()) {
++    category.items = soldOutLast(category.items, isSoldOutProduct)
++  }
++  return products.map(product => {
++    const category = categories.get(categoryId(product))!
++    return category.items[category.next++]!
++  })
++}
 diff --git a/frontend/user/src/templates/kaxiaopu/styles/vault.css b/frontend/user/src/templates/kaxiaopu/styles/vault.css
 new file mode 100644
 index 0000000000000000000000000000000000000000..a0c74221c74408ada4c36d81737d380869e44334
@@ -15744,6 +16164,67 @@ index 0000000000000000000000000000000000000000..def8df8a4dde743552066e14edf5e15b
 +    assert.deepEqual(families, ['KaxiaopuInter'])
 +  })
 +})
+diff --git a/internal/app/container/services_foundation.go b/internal/app/container/services_foundation.go
+index 85b7894a8c1acec2c9371ae03ed37acb1251dfe0..653b643e3326acab70def2c7eacf6e7743fbc905 100644
+--- a/internal/app/container/services_foundation.go
++++ b/internal/app/container/services_foundation.go
+@@ -128,6 +128,7 @@ func (c *Container) initIdentityAndCatalogServices() {
+ 	c.AffiliateService = affiliateapp.NewService(c.AffiliateRepo, c.UserStore, c.OrderStore, c.ProductRepo, c.ProductSKURepo, c.SettingService)
+ 	productServices := catalogproductbootstrap.New(catalogproductbootstrap.Dependencies{
+ 		Products:          c.ProductRepo,
++		CategoryCounts:    c.ProductRepo,
+ 		SKUs:              c.ProductSKURepo,
+ 		CardSecrets:       c.CardSecretRepo,
+ 		CardSecretBatches: c.CardSecretBatchRepo,
+diff --git a/internal/app/httpserver/router.go b/internal/app/httpserver/router.go
+index fc3a9bafeeefa102ee9d841fec3de2ecf8b8ec32..bb2dfef83b75a5502707f32c548b6fcdfd3cb30b 100644
+--- a/internal/app/httpserver/router.go
++++ b/internal/app/httpserver/router.go
+@@ -47,6 +47,7 @@ import (
+ 	notificationtransport "github.com/dujiao-next/internal/modules/notification/transport/http"
+ 	procurementtransport "github.com/dujiao-next/internal/modules/procurement/transport/http"
+ 	promotiontransport "github.com/dujiao-next/internal/modules/promotion/transport/http"
++	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+ 	settingstransport "github.com/dujiao-next/internal/modules/settings/transport/http"
+ 	sitemapbrand "github.com/dujiao-next/internal/modules/sitemap/infrastructure/settingsbrand"
+ 	sitemaptransport "github.com/dujiao-next/internal/modules/sitemap/transport/http"
+@@ -110,7 +111,9 @@ func SetupRouter(cfg *config.Config, c *container.Container) *gin.Engine {
+ 		SKUMappings:  c.SKUMappingRepo,
+ 		RelatedPosts: c.ContentPostService,
+ 	})
+-	publicCategoryHandler := categoryhttp.NewPublicHandler(c.CategoryService)
++	publicCategoryHandler := categoryhttp.NewPublicHandler(c.CategoryService, func(tenant resellercontract.TenantContext) (map[uint]int64, error) {
++		return c.ProductReadService.CountPublicByCategory(tenant, c.ResellerStore)
++	})
+ 	adminContentHandler := contenttransport.NewAdminHandler(
+ 		c.ContentPostService,
+ 		c.ContentPostCategoryService,
+diff --git a/internal/bootstrap/catalogproduct/services.go b/internal/bootstrap/catalogproduct/services.go
+index a0d566d2b2ceade4201acfc1a304a25003996aca..e3ba2bfdc9f6eef541cba7b50e85b8c2d182982d 100644
+--- a/internal/bootstrap/catalogproduct/services.go
++++ b/internal/bootstrap/catalogproduct/services.go
+@@ -61,6 +61,7 @@ type OrderReader interface {
+ // Dependencies 是 Product 三组应用用例的装配依赖。
+ type Dependencies struct {
+ 	Products          ProductStore
++	CategoryCounts    productapplication.PublicCategoryCounter
+ 	SKUs              SKUStore
+ 	CardSecrets       CardSecretStore
+ 	CardSecretBatches CardSecretBatchStore
+@@ -199,9 +200,10 @@ func (adapter priceDeleteAdapter) DeleteByProduct(productID uint) error {
+ // New 显式装配 Product 查询、管理和写入用例。
+ func New(dependencies Dependencies) Services {
+ 	read := productapplication.NewService(productapplication.Options{
+-		Products:   dependencies.Products,
+-		Categories: dependencies.Categories,
+-		Stock:      dependencies.CardSecrets,
++		Products:       dependencies.Products,
++		Categories:     dependencies.Categories,
++		Stock:          dependencies.CardSecrets,
++		CategoryCounts: dependencies.CategoryCounts,
+ 	})
+ 	admin := productadmin.NewAdminService(productadmin.Options{
+ 		Products:     dependencies.Products,
 diff --git a/internal/constants/constants.go b/internal/constants/constants.go
 index 42f0cc062600f195818149eea2c631e913f5cf11..6fd91349937da9b70492ecfe6812e94a454080fa 100644
 --- a/internal/constants/constants.go
@@ -15764,6 +16245,350 @@ index 42f0cc062600f195818149eea2c631e913f5cf11..6fd91349937da9b70492ecfe6812e94a
  )
  
  // 站点语言常量
+diff --git a/internal/modules/catalog/category/transport/http/public_handler.go b/internal/modules/catalog/category/transport/http/public_handler.go
+index d99fea098e7dbf9919edb2b23de41f5b1b3a820a..118c7f205abf7f760fb90f40f7aedd78ba4eb911 100644
+--- a/internal/modules/catalog/category/transport/http/public_handler.go
++++ b/internal/modules/catalog/category/transport/http/public_handler.go
+@@ -1,8 +1,10 @@
+ package categoryhttp
+ 
+ import (
++	"github.com/dujiao-next/internal/logger"
+ 	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+ 	categorypresenter "github.com/dujiao-next/internal/modules/catalog/category/transport/presenter"
++	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
+ 	"github.com/dujiao-next/internal/platform/http/ginutil"
+ 	"github.com/dujiao-next/internal/platform/http/response"
+ 
+@@ -14,14 +16,20 @@ type PublicQueries interface {
+ }
+ 
+ type PublicHandler struct {
+-	queries PublicQueries
++	queries       PublicQueries
++	countProducts func(reseller.TenantContext) (map[uint]int64, error)
+ }
+ 
+-func NewPublicHandler(queries PublicQueries) *PublicHandler {
+-	if queries == nil {
+-		panic("category public handler: queries are nil")
++type categoriesWithProductCounts struct {
++	Categories    []categorypresenter.Category `json:"categories"`
++	ProductCounts map[uint]int64               `json:"product_counts,omitempty"`
++}
++
++func NewPublicHandler(queries PublicQueries, countProducts func(reseller.TenantContext) (map[uint]int64, error)) *PublicHandler {
++	if queries == nil || countProducts == nil {
++		panic("category public handler: required dependency is nil")
+ 	}
+-	return &PublicHandler{queries: queries}
++	return &PublicHandler{queries: queries, countProducts: countProducts}
+ }
+ 
+ func (handler *PublicHandler) List(c *gin.Context) {
+@@ -30,5 +38,40 @@ func (handler *PublicHandler) List(c *gin.Context) {
+ 		ginutil.RespondError(c, response.CodeInternal, "error.category_fetch_failed", err)
+ 		return
+ 	}
+-	response.Success(c, categorypresenter.List(categories))
++	presented := categorypresenter.List(categories)
++	if c.Query("include_product_counts") != "1" {
++		response.Success(c, presented)
++		return
++	}
++
++	result := categoriesWithProductCounts{Categories: presented}
++	direct, err := handler.countProducts(reseller.TenantOrMain(c.Request.Context()))
++	if err != nil {
++		logger.Warnw("public_category_product_counts_failed", "error", err)
++	} else {
++		result.ProductCounts = aggregateProductCounts(presented, direct)
++	}
++	response.Success(c, result)
++}
++
++// Parent listings include direct children, while the storefront total counts each product once.
++func aggregateProductCounts(categories []categorypresenter.Category, direct map[uint]int64) map[uint]int64 {
++	counts := make(map[uint]int64, len(categories)+1)
++	counts[0] = 0
++	for _, total := range direct {
++		counts[0] += total
++	}
++	roots := make(map[uint]bool, len(categories))
++	for _, category := range categories {
++		counts[category.ID] = direct[category.ID]
++		if category.ParentID == 0 {
++			roots[category.ID] = true
++		}
++	}
++	for _, category := range categories {
++		if roots[category.ParentID] {
++			counts[category.ParentID] += direct[category.ID]
++		}
++	}
++	return counts
+ }
+diff --git a/internal/modules/catalog/product/application/query.go b/internal/modules/catalog/product/application/query.go
+index f9b9e519697d51d045b108ea07e4b653a1eae217..ff0ece20af1a7161bc7b6d79d18e85bd2cc3978f 100644
+--- a/internal/modules/catalog/product/application/query.go
++++ b/internal/modules/catalog/product/application/query.go
+@@ -32,6 +32,11 @@ type HiddenProductRepository interface {
+ 	ListHiddenProductIDs(resellerID uint) ([]uint, error)
+ }
+ 
++// PublicCategoryCounter returns direct category counts for the visible catalog.
++type PublicCategoryCounter interface {
++	CountPublicByCategory(excludedIDs []uint) (map[uint]int64, error)
++}
++
+ // StockCounter 是商品库存聚合所需的最小卡密库存端口。
+ type StockCounter interface {
+ 	CountStockByProductIDs(productIDs []uint) ([]cardsecretcontract.SKUStockCount, error)
+@@ -39,24 +44,27 @@ type StockCounter interface {
+ 
+ // Options 描述 Product 读取应用服务的端口和领域错误。
+ type Options struct {
+-	Products   ProductRepository
+-	Categories CategoryRepository
+-	Stock      StockCounter
++	Products       ProductRepository
++	Categories     CategoryRepository
++	Stock          StockCounter
++	CategoryCounts PublicCategoryCounter
+ }
+ 
+ // Service 编排商品查询、租户可见性和库存聚合。
+ type Service struct {
+-	products   ProductRepository
+-	categories CategoryRepository
+-	stock      StockCounter
++	products       ProductRepository
++	categories     CategoryRepository
++	stock          StockCounter
++	categoryCounts PublicCategoryCounter
+ }
+ 
+ // NewService 创建 Product 读取应用服务。
+ func NewService(options Options) *Service {
+ 	return &Service{
+-		products:   options.Products,
+-		categories: options.Categories,
+-		stock:      options.Stock,
++		products:       options.Products,
++		categories:     options.Categories,
++		stock:          options.Stock,
++		categoryCounts: options.CategoryCounts,
+ 	}
+ }
+ 
+@@ -91,7 +99,7 @@ func (s *Service) ListPublicForTenant(tenant reseller.TenantContext, resellerRep
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+-	hiddenIDs, err := resellerRepo.ListHiddenProductIDs(*tenant.ResellerID)
++	hiddenIDs, err := publicHiddenProductIDs(tenant, resellerRepo)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+@@ -108,6 +116,25 @@ func (s *Service) ListPublicForTenant(tenant reseller.TenantContext, resellerRep
+ 	return s.products.List(filter)
+ }
+ 
++// CountPublicByCategory returns direct counts using the same tenant exclusions as the public product list.
++func (s *Service) CountPublicByCategory(tenant reseller.TenantContext, resellerRepo HiddenProductRepository) (map[uint]int64, error) {
++	hiddenIDs, err := publicHiddenProductIDs(tenant, resellerRepo)
++	if err != nil {
++		return nil, err
++	}
++	return s.categoryCounts.CountPublicByCategory(hiddenIDs)
++}
++
++func publicHiddenProductIDs(tenant reseller.TenantContext, resellerRepo HiddenProductRepository) ([]uint, error) {
++	if !tenant.IsReseller() {
++		return nil, nil
++	}
++	if resellerRepo == nil {
++		return nil, productcontract.ErrResellerProductNotListed
++	}
++	return resellerRepo.ListHiddenProductIDs(*tenant.ResellerID)
++}
++
+ // ListForUpstreamSync 上游同步专用：可选包含已下架商品，便于下游识别下架状态
+ // includeInactive=true 时返回所有未软删商品（含 is_active=false）
+ func (s *Service) ListForUpstreamSync(updatedAfter *time.Time, includeInactive bool, page, pageSize int) ([]productdomain.Product, int64, error) {
+diff --git a/internal/modules/catalog/product/integrationtest/application/product_reseller_public_test.go b/internal/modules/catalog/product/integrationtest/application/product_reseller_public_test.go
+index 55b81f51fb9ba8bfbde3a370dd707d10d07433a9..7f9fdbc26e7fcedf80f22a8775f5437dd21e175d 100644
+--- a/internal/modules/catalog/product/integrationtest/application/product_reseller_public_test.go
++++ b/internal/modules/catalog/product/integrationtest/application/product_reseller_public_test.go
+@@ -1,7 +1,10 @@
+ package integrationtest
+ 
+ import (
++	"encoding/json"
+ 	"fmt"
++	"net/http"
++	"net/http/httptest"
+ 	"testing"
+ 	"time"
+ 
+@@ -36,13 +39,16 @@ import (
+ 	cartdomain "github.com/dujiao-next/internal/modules/cart/domain"
+ 	cartgormstore "github.com/dujiao-next/internal/modules/cart/infrastructure/gormstore"
+ 	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
++	categoryhttp "github.com/dujiao-next/internal/modules/catalog/category/transport/http"
+ 	mappinggormstore "github.com/dujiao-next/internal/modules/catalog/mapping/infrastructure/gormstore"
+ 	memberlevelgormstore "github.com/dujiao-next/internal/modules/memberlevel/infrastructure/gormstore"
+ 	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
+ 	"github.com/dujiao-next/internal/shared/jsonmap"
+ 	"github.com/dujiao-next/internal/shared/money"
++	"github.com/gin-gonic/gin"
+ 	"github.com/glebarez/sqlite"
+ 	"github.com/shopspring/decimal"
++	"github.com/stretchr/testify/require"
+ 	"gorm.io/gorm"
+ )
+ 
+@@ -75,8 +81,10 @@ func newProductServiceForResellerPublicTest(t *testing.T) (catalogproductbootstr
+ 		t.Fatalf("auto migrate product reseller public tables failed: %v", err)
+ 	}
+ 
++	productRepo := productgormstore.NewProductStore(db)
+ 	svc := catalogproductbootstrap.New(catalogproductbootstrap.Dependencies{
+-		Products:          productgormstore.NewProductStore(db),
++		Products:          productRepo,
++		CategoryCounts:    productRepo,
+ 		SKUs:              productgormstore.NewSKUStore(db),
+ 		CardSecrets:       cardsecretgormstore.New(db),
+ 		CardSecretBatches: cardsecretgormstore.NewBatch(db),
+@@ -212,3 +220,81 @@ func TestProductServiceGetPublicBySlugForTenantRejectsHiddenProduct(t *testing.T
+ 		t.Fatalf("expected productcontract.ErrNotFound for hidden detail, got %v", err)
+ 	}
+ }
++
++func TestPublicCategoryProductCounts(t *testing.T) {
++	services, resellerRepo, db := newProductServiceForResellerPublicTest(t)
++	createCategory := func(slug string, parentID uint, active bool) uint {
++		category := categorydomain.Category{
++			Slug: slug, ParentID: parentID, IsActive: active, NameJSON: jsonmap.JSON{"en-US": slug},
++		}
++		require.NoError(t, db.Create(&category).Error)
++		if !active {
++			require.NoError(t, db.Model(&category).Update("is_active", false).Error)
++		}
++		return category.ID
++	}
++	root := createCategory("root", 0, true)
++	child := createCategory("child", root, true)
++	empty := createCategory("empty", root, true)
++	inactive := createCategory("inactive", 0, false)
++	seedResellerPublicProduct(t, db, root, "direct", 1)
++	hidden, _ := seedResellerPublicProduct(t, db, child, "child-product", 1)
++	draft, _ := seedResellerPublicProduct(t, db, root, "draft", 1)
++	require.NoError(t, db.Model(&draft).Update("is_active", false).Error)
++	deleted, _ := seedResellerPublicProduct(t, db, root, "deleted", 1)
++	require.NoError(t, productgormstore.NewProductStore(db).Delete(fmt.Sprint(deleted.ID)))
++	seedResellerPublicProduct(t, db, inactive, "inactive-category-product", 1)
++
++	owner := userdomain.User{Email: "category-counts-owner@example.test", PasswordHash: "hash"}
++	require.NoError(t, db.Create(&owner).Error)
++	profile := resellerdomain.Profile{UserID: owner.ID, Status: resellerdomain.ProfileStatusActive}
++	require.NoError(t, db.Create(&profile).Error)
++	createResellerPublicSetting(t, db, resellerdomain.ProductSetting{
++		ResellerID: profile.ID, ProductID: hidden.ID, IsListed: false, PricingMode: resellerdomain.PricingModeInherit,
++	})
++
++	counterCalls := 0
++	handler := categoryhttp.NewPublicHandler(categorygormstore.NewCategoryStore(db), func(tenant reseller.TenantContext) (map[uint]int64, error) {
++		counterCalls++
++		return services.Read.CountPublicByCategory(tenant, resellerRepo)
++	})
++	engine := gin.New()
++	categoryhttp.RegisterPublicRoutes(engine.Group("/public"), handler)
++	request := func(path string, tenant reseller.TenantContext) json.RawMessage {
++		req := httptest.NewRequest(http.MethodGet, path, nil)
++		req = req.WithContext(reseller.WithTenantContext(req.Context(), tenant))
++		rec := httptest.NewRecorder()
++		engine.ServeHTTP(rec, req)
++		require.Equal(t, http.StatusOK, rec.Code)
++		var envelope struct{ Data json.RawMessage }
++		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &envelope))
++		return envelope.Data
++	}
++
++	main := reseller.MainTenantContext("main.example.test")
++	var legacy []json.RawMessage
++	require.NoError(t, json.Unmarshal(request("/public/categories", main), &legacy))
++	require.Len(t, legacy, 3)
++	require.Zero(t, counterCalls)
++
++	for _, test := range []struct {
++		name   string
++		tenant reseller.TenantContext
++		counts map[uint]int64
++	}{
++		{"main", main, map[uint]int64{0: 2, root: 2, child: 1, empty: 0}},
++		{"reseller", reseller.ResellerTenantContext("shop.example.test", profile.ID, owner.ID, "shop.example.test"),
++			map[uint]int64{0: 1, root: 1, child: 0, empty: 0}},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			var result struct {
++				Categories []json.RawMessage
++				Counts     map[uint]int64 `json:"product_counts"`
++			}
++			require.NoError(t, json.Unmarshal(request("/public/categories?include_product_counts=1", test.tenant), &result))
++			require.Equal(t, legacy, result.Categories)
++			require.Equal(t, test.counts, result.Counts)
++		})
++	}
++	require.Equal(t, 2, counterCalls)
++}
+diff --git a/internal/modules/catalog/product/store/gormstore/product_store.go b/internal/modules/catalog/product/store/gormstore/product_store.go
+index 3ebe3768ee7f9c962de26b835019652e81418f2a..a17ff9f430f4efdff9e390a47652268f83fd74b0 100644
+--- a/internal/modules/catalog/product/store/gormstore/product_store.go
++++ b/internal/modules/catalog/product/store/gormstore/product_store.go
+@@ -51,8 +51,7 @@ func (r *ProductStore) List(filter productcontract.ListFilter) ([]productdomain.
+ 		query = query.Preload("Category", "deleted_at IS NULL")
+ 	}
+ 	if filter.OnlyActive {
+-		query = query.Where("products.is_active = ?", true)
+-		query = query.Where("EXISTS (SELECT 1 FROM categories c WHERE c.id = products.category_id AND c.is_active = ? AND c.deleted_at IS NULL)", true)
++		query = withPublicVisibility(query)
+ 		query = query.Preload("SKUs", func(db *gorm.DB) *gorm.DB {
+ 			return db.Where("deleted_at IS NULL AND is_active = ?", true).Order("sort_order DESC, id ASC")
+ 		})
+@@ -128,6 +127,32 @@ func (r *ProductStore) List(filter productcontract.ListFilter) ([]productdomain.
+ 	return products, total, nil
+ }
+ 
++func withPublicVisibility(query *gorm.DB) *gorm.DB {
++	return query.Where("products.is_active = ?", true).
++		Where("EXISTS (SELECT 1 FROM categories c WHERE c.id = products.category_id AND c.is_active = ? AND c.deleted_at IS NULL)", true)
++}
++
++// CountPublicByCategory groups visible products without loading product, SKU, or price data.
++func (r *ProductStore) CountPublicByCategory(excludedIDs []uint) (map[uint]int64, error) {
++	query := withPublicVisibility(r.db.Model(&productdomain.Product{}).Where("products.deleted_at IS NULL"))
++	if len(excludedIDs) > 0 {
++		query = query.Where("products.id NOT IN ?", excludedIDs)
++	}
++	var rows []struct {
++		CategoryID uint
++		Total      int64
++	}
++	if err := query.Select("products.category_id, COUNT(*) AS total").
++		Group("products.category_id").Scan(&rows).Error; err != nil {
++		return nil, err
++	}
++	counts := make(map[uint]int64, len(rows))
++	for _, row := range rows {
++		counts[row.CategoryID] = row.Total
++	}
++	return counts, nil
++}
++
+ func applyStockStatusFilter(query *gorm.DB, status string, lowStockThreshold int) *gorm.DB {
+ 	if query == nil || status == "" {
+ 		return query
 diff --git a/internal/modules/settings/application/general.go b/internal/modules/settings/application/general.go
 index 70f94641af76844b7d55b68c5c63d5dd36f357fc..ab00e5d362462270fc53c2896627ea72a574faee 100644
 --- a/internal/modules/settings/application/general.go

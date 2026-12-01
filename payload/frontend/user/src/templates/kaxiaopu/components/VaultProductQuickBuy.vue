@@ -207,7 +207,7 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <button
-                  v-for="sku in activeSkus"
+                  v-for="sku in displaySkus"
                   :key="sku.id"
                   type="button"
                   class="rounded-lg border px-3 py-1.5 text-[13px] transition-all"
@@ -344,6 +344,7 @@ import { getFirstImageUrl, getImageUrl } from '@/utils/image'
 import { normalizeSkuId, buildSkuDisplayText } from '@/utils/sku'
 import { resolveSkuAvailableStock, resolveSkuStockDisplay, type PublicStockDisplay } from '@/utils/publicStock'
 import { useLocalized, useProductLabels } from '@/composables/useProduct'
+import { soldOutLast } from '../stockOrder'
 import { toast } from '@/composables/useToast'
 import { X, Image as ImageIcon, Tag, Minus, Plus, ShoppingCart } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
@@ -422,6 +423,11 @@ const activeSkus = computed(() => {
   const rows = Array.isArray(props.product?.skus) ? props.product.skus : []
   return rows.filter((sku: any) => Boolean(sku?.is_active))
 })
+
+const displaySkus = computed(() => soldOutLast<{ id: number | string }>(
+  activeSkus.value,
+  sku => resolveSkuAvailableStock(props.product, sku) === 0,
+))
 
 const selectedSku = computed(() => {
   if (selectedSkuId.value <= 0) return null

@@ -234,6 +234,8 @@
     "buyNow": "Buy now",
     "fulfillmentLabel": "Fulfillment",
     "skuTitle": "Choose SKU",
+    "skuSearch": "Search variants",
+    "skuNoMatches": "No matching variants",
     "skuRequired": "Please select a SKU before purchase",
     "skuFallback": "Default SKU",
     "skuStockUnlimited": "Unlimited stock",

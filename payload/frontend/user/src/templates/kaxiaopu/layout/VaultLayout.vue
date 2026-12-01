@@ -5,7 +5,7 @@
       <div class="mx-auto flex h-[70px] w-full max-w-[1180px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
         <RouterLink class="store-brand inline-flex min-w-0 items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.02em] text-foreground" to="/" :title="brandName">
           <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-8 max-w-[120px] object-contain sm:max-w-[160px]" />
-          <span v-else class="store-brand-mark" aria-hidden="true">{{ brandName.slice(0, 1) }}</span><span class="store-brand-name truncate">{{ brandName }}</span>
+          <span v-else-if="appStore.config" class="store-brand-mark" aria-hidden="true">{{ brandName.slice(0, 1) }}</span><span class="store-brand-name truncate">{{ brandName }}</span>
         </RouterLink>
 
         <StorefrontSearch />

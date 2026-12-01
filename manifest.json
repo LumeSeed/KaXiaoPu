@@ -1,9 +1,33 @@
 {
   "name": "kaxiaopu",
-  "package_version": "1.1.0",
+  "package_version": "1.1.1",
   "base_version": "v1.6.1",
   "base_commit": "f7b4354f121bae4f265724c687042ebea1a5934a",
   "files": [
+    {
+      "path": "frontend/admin/src/i18n/index.ts",
+      "before_sha256": "27ed2584f5ad5e55bde10bccc03021b967e556df2b532e037895076eee42a97f",
+      "after_sha256": "d87292f620c032d8c6a563f8ced293d18f93d3c247070948d8df88749954112f",
+      "binary": false
+    },
+    {
+      "path": "frontend/admin/src/views/admin/Settings.vue",
+      "before_sha256": "55b56464e7f6aa465a393f8398dc751e10d8d89da3cfd0dd8603f4e0dc6ad0ed",
+      "after_sha256": "204b8056fefe3e47eb6d112a3c6619a97a2663b161420a5f2879a8f745e7d4e7",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/App.vue",
+      "before_sha256": "2f208b49863839d311e2824387a26658efb1cb058aa66d90a6b169fc26a615c6",
+      "after_sha256": "289ac2239c860e98ff97598eaca59a48abc8fcce4466d61d00c8a821c0ec5989",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/api/product.ts",
+      "before_sha256": "841aff3a844a808e68901af95645764f6f9684f3a639fa099c4ce596068d4142",
+      "after_sha256": "71ded694a1c7942d3305236da3344942f2018f0caf9ee222eb049e67f4c049d8",
+      "binary": false
+    },
     {
       "path": "frontend/user/src/assets/fonts/OFL.txt",
       "before_sha256": null,
@@ -25,13 +49,13 @@
     {
       "path": "frontend/user/src/components/CatalogCategories.vue",
       "before_sha256": null,
-      "after_sha256": "af2cc36a9bbd151fd05b06cdffd1e8b82fd187631d9958cc30632ac257c47e60",
+      "after_sha256": "d2966260011c5abcd0163639dfd67587755743189e71af0f1c4113f7c375e575",
       "binary": false
     },
     {
       "path": "frontend/user/src/components/CatalogCategoryTree.vue",
       "before_sha256": null,
-      "after_sha256": "e2435b08c92ddf7bffd0549240227991d96d415c6c55ab271a19246f50dac622",
+      "after_sha256": "43309b021d50df3508783e87cc6d6d161c5669a02b81d97564a6e46426ebcf8b",
       "binary": false
     },
     {
@@ -43,7 +67,7 @@
     {
       "path": "frontend/user/src/components/StorefrontPrice.vue",
       "before_sha256": null,
-      "after_sha256": "fc9f6e71036b3fc501859fb5b3bc0316890aecc7b6ba2b651a1fdfa1112405ec",
+      "after_sha256": "98b1448ad44b0c60299b78b5e5158f067df08aaaf960acceea0dd6ed6ed41626",
       "binary": false
     },
     {
@@ -59,15 +83,33 @@
       "binary": false
     },
     {
-      "path": "frontend/user/src/composables/useCategoryProductCounts.ts",
-      "before_sha256": null,
-      "after_sha256": "d93f81ca37d0c9691c31c1b3e8da6a952da0744d98671a123325477ba53696d7",
+      "path": "frontend/user/src/composables/useProductList.ts",
+      "before_sha256": "fb70ac1da18b4709e2f15112842099f8fe1b7cdfd5d91dd6b37a41ec1655e2a8",
+      "after_sha256": "bce98d796083ea936fa1410a667a83c761f6fc7031a744eb4e94e3b7f4dbc6d1",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/i18n/locales/en-US.json",
+      "before_sha256": "ea57cc1246c010c7553146cd9038d057e1723b66c373015807cdd8fb4106e264",
+      "after_sha256": "9ea036428fe94d4d3e5e19cd55149341d452e9e4b9c965269fa5a739803bdc0c",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/i18n/locales/zh-CN.json",
+      "before_sha256": "bddcdbb1971492c41450849d39b88e827855cd206a493f63e8b62021c38886c9",
+      "after_sha256": "2f1a2a0dc7356d6d0e7c520bb95f396314c484654c9deef7e59b1f321619b905",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/i18n/locales/zh-TW.json",
+      "before_sha256": "debc7c4c88c1f0e9ff2f853e21cebbd780e34af90656a4f679a16dad7df6cc01",
+      "after_sha256": "cfa9da12c3e64628a88425484e981aa40376b601446d99cc0044dc565462a83c",
       "binary": false
     },
     {
       "path": "frontend/user/src/storefront.css",
       "before_sha256": null,
-      "after_sha256": "3bf8a9ad28ee321071b323ef867f6f19f6cef29f7d6f8a1b2372e8e613a7e6fa",
+      "after_sha256": "11c6a6757e0ed7bba37f09c2f7383f8ef0c7d94e02947aa30d291bbda4140ad9",
       "binary": false
     },
     {
@@ -115,7 +157,7 @@
     {
       "path": "frontend/user/src/templates/kaxiaopu/Home.vue",
       "before_sha256": null,
-      "after_sha256": "0e4ca500c2520543ecc3252d6a858832bd57132e6ffcbf9e9e6e8398d95fd233",
+      "after_sha256": "465081db027e8a389a6c7d7e2ff8f30843d47fc203a4c6fd0ac0939a3ff2834c",
       "binary": false
     },
     {
@@ -151,19 +193,19 @@
     {
       "path": "frontend/user/src/templates/kaxiaopu/PersonalCenter.vue",
       "before_sha256": null,
-      "after_sha256": "9fc2c81e5dffcfafa3649fe4c46b5b1b9101b8b4079f1429685751bc71fb473b",
+      "after_sha256": "180392c10d3ef3a69f2eafcd6c1c768c1eeafad7b5b288e544b92130f04b3bf6",
       "binary": false
     },
     {
       "path": "frontend/user/src/templates/kaxiaopu/ProductDetail.vue",
       "before_sha256": null,
-      "after_sha256": "04a10b58015cec34bd9a1168d708ccb622817c3185ff2d142c88e5662d926a45",
+      "after_sha256": "93dea7ff1380ee08521a477a20a35e610c4fe0ffe17c957404622dce83b9ea65",
       "binary": false
     },
     {
       "path": "frontend/user/src/templates/kaxiaopu/Products.vue",
       "before_sha256": null,
-      "after_sha256": "a6bf643f49ba14028020f366d19bd2905a795598613ed9ad4fc36faacd3cd70c",
+      "after_sha256": "991b6a05290fb125b53eee98d4297783f69599af6852d340e873d7ddf2595070",
       "binary": false
     },
     {
@@ -203,6 +245,12 @@
       "binary": false
     },
     {
+      "path": "frontend/user/src/templates/kaxiaopu/components/SkuPicker.vue",
+      "before_sha256": null,
+      "after_sha256": "5e4f13eadbb4d0ed4918fe3ad83649a6c1c66ab3cc933586c3ca77979563e05e",
+      "binary": false
+    },
+    {
       "path": "frontend/user/src/templates/kaxiaopu/components/VaultBannerHero.vue",
       "before_sha256": null,
       "after_sha256": "3a4e513460c3c30b690d093f7c4311bf07af9f5753f8a89831e74a6d6fcc009b",
@@ -211,7 +259,7 @@
     {
       "path": "frontend/user/src/templates/kaxiaopu/components/VaultCategorySidebar.vue",
       "before_sha256": null,
-      "after_sha256": "cf9975564a69680f1832ced726f6862f3e1af6edf4d78c94db71a6d25773dbcc",
+      "after_sha256": "e40d94d012324c81558d65f3296b4ce18a6f5ccb516494da76111a5c9600e05b",
       "binary": false
     },
     {
@@ -259,19 +307,31 @@
     {
       "path": "frontend/user/src/templates/kaxiaopu/components/VaultProductQuickBuy.vue",
       "before_sha256": null,
-      "after_sha256": "835e8fc0c782b5292e3bea6f1ef6801946f9161509630187c9b3de18ed39ad37",
+      "after_sha256": "03ca42acbc070f2f022f6521ea749f8e1b9070289ce3a0d32df1d3a7a824f4ac",
       "binary": false
     },
     {
       "path": "frontend/user/src/templates/kaxiaopu/layout/VaultLayout.vue",
       "before_sha256": null,
-      "after_sha256": "bbc0e3ea71814be23d11387e46748af9ddf4c4a8224346f77662bf6c33460f64",
+      "after_sha256": "6bb4dea3457819004cde2512c1b958ee85ff7508cb1ce888deed4351a2b07b61",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/templates/kaxiaopu/stockOrder.ts",
+      "before_sha256": null,
+      "after_sha256": "9f2abb25316da8e1736205a5afe9d92a451468c131414836da7f36a8aa28ca81",
       "binary": false
     },
     {
       "path": "frontend/user/src/templates/kaxiaopu/styles/vault.css",
       "before_sha256": null,
       "after_sha256": "4a5fa296d5aa6e0b2fef4f15a3862cb12c1aa8596752034a27e0dc446b50de98",
+      "binary": false
+    },
+    {
+      "path": "frontend/user/src/templates/registry.ts",
+      "before_sha256": "9532dbdc5ecfda287fb0c9ba1e9f88ec04add27a3c4659d1171042d3f32e3c80",
+      "after_sha256": "d444115d64405709e9e1104b241ed6679f365b5d5f61841412c7b7f8f61f875d",
       "binary": false
     },
     {
@@ -293,51 +353,51 @@
       "binary": false
     },
     {
-      "path": "frontend/admin/src/i18n/index.ts",
-      "before_sha256": "27ed2584f5ad5e55bde10bccc03021b967e556df2b532e037895076eee42a97f",
-      "after_sha256": "dec03ec391f6cdeec6cd8754d43181f38d7df0d0925a5d8f5358a6e592f2772f",
+      "path": "internal/app/container/services_foundation.go",
+      "before_sha256": "260b857c84262fcb44c84b0eb05db0e561f07ddc465433f3189aa0ecc87b899a",
+      "after_sha256": "7d6a3322b5036bcf3627c9fd28c8c015800358d5cb4d373f6479f60215bc8cd4",
       "binary": false
     },
     {
-      "path": "frontend/admin/src/views/admin/Settings.vue",
-      "before_sha256": "55b56464e7f6aa465a393f8398dc751e10d8d89da3cfd0dd8603f4e0dc6ad0ed",
-      "after_sha256": "204b8056fefe3e47eb6d112a3c6619a97a2663b161420a5f2879a8f745e7d4e7",
+      "path": "internal/app/httpserver/router.go",
+      "before_sha256": "05d80349d27dd3990d7847cd48764198a332d18102522ef1208579025a069b3c",
+      "after_sha256": "baeab03a277646c2f1e4332a8363acb44b6b7706198ea464be7c32a7e27b29bb",
       "binary": false
     },
     {
-      "path": "frontend/user/src/App.vue",
-      "before_sha256": "2f208b49863839d311e2824387a26658efb1cb058aa66d90a6b169fc26a615c6",
-      "after_sha256": "289ac2239c860e98ff97598eaca59a48abc8fcce4466d61d00c8a821c0ec5989",
-      "binary": false
-    },
-    {
-      "path": "frontend/user/src/i18n/locales/en-US.json",
-      "before_sha256": "ea57cc1246c010c7553146cd9038d057e1723b66c373015807cdd8fb4106e264",
-      "after_sha256": "9a788702f9c1356ae4e345c3df213c4bc4e87a4c2c82aab0988959b2448c2062",
-      "binary": false
-    },
-    {
-      "path": "frontend/user/src/i18n/locales/zh-CN.json",
-      "before_sha256": "bddcdbb1971492c41450849d39b88e827855cd206a493f63e8b62021c38886c9",
-      "after_sha256": "a5de7a6569cc06659b1f137b38a3a7667c533c1bc60a3a1891e29110e1b2dfda",
-      "binary": false
-    },
-    {
-      "path": "frontend/user/src/i18n/locales/zh-TW.json",
-      "before_sha256": "debc7c4c88c1f0e9ff2f853e21cebbd780e34af90656a4f679a16dad7df6cc01",
-      "after_sha256": "5bb52d6c69e8d94b8ef62eda444a6340c2c3e6dcfbdb0e0db9dd43a8cd798b35",
-      "binary": false
-    },
-    {
-      "path": "frontend/user/src/templates/registry.ts",
-      "before_sha256": "9532dbdc5ecfda287fb0c9ba1e9f88ec04add27a3c4659d1171042d3f32e3c80",
-      "after_sha256": "d444115d64405709e9e1104b241ed6679f365b5d5f61841412c7b7f8f61f875d",
+      "path": "internal/bootstrap/catalogproduct/services.go",
+      "before_sha256": "7747f893bad16ea6c0a849f2877e6ca836ad0a05ea79c5e1ca2e8845fb1a2ffc",
+      "after_sha256": "dadf6b169835f50a32a70146d779ff76d92e4fc9998b4149c3ddfd428283b382",
       "binary": false
     },
     {
       "path": "internal/constants/constants.go",
       "before_sha256": "2baf16a2dda4e29772bce33ecc3c432d65113fe4aff4969ea71bd40f21caad11",
       "after_sha256": "c5656e2e4d36c1812b58c8b80a5abffbc11840ba8206d8443d5320d8576d8b06",
+      "binary": false
+    },
+    {
+      "path": "internal/modules/catalog/category/transport/http/public_handler.go",
+      "before_sha256": "d199925f82d45d2fbdd519fbc9e4d80c64d907a9e1f6f6fd7c7d212f1022b877",
+      "after_sha256": "0b47f36f4b67fd0e219275a4be3454c37e991a25fe74a6872d03a7a02acf942d",
+      "binary": false
+    },
+    {
+      "path": "internal/modules/catalog/product/application/query.go",
+      "before_sha256": "a685e06e3ebde605940934a3c272676192f4cf82fe2420c78f2508aed31d768d",
+      "after_sha256": "cee408d35eee461a53c312e52c7e2185b8eb11604ec88f4a36b22604ae578869",
+      "binary": false
+    },
+    {
+      "path": "internal/modules/catalog/product/integrationtest/application/product_reseller_public_test.go",
+      "before_sha256": "8200bb633a6f1bc0c5272f5e7bfb51d08bb58f50e75387ecf6026cbf17a890e8",
+      "after_sha256": "251d215f50bc12739202a402171e20b23bb749256210547df119f250b5ef8511",
+      "binary": false
+    },
+    {
+      "path": "internal/modules/catalog/product/store/gormstore/product_store.go",
+      "before_sha256": "f6312bd72f5970762b4e0fb38fa6642bc983a637123bcc2437f9087ab5e85ddf",
+      "after_sha256": "940f89fb309f049f1f2f133e6a7fb5c9682ee20539e3d0d71a2b44a31d0187db",
       "binary": false
     },
     {

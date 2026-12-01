@@ -121,9 +121,10 @@
           <!-- 规格 -->
           <div v-if="activeSkus.length" class="my-5">
             <div class="mb-2.5 text-[13px] font-bold uppercase tracking-[0.04em] text-muted-foreground">{{ t('productDetail.skuTitle') }}</div>
-            <div class="flex flex-wrap gap-2.5">
+            <SkuPicker v-if="activeSkus.length > 6" :key="product.id" v-model="selectedSkuId" :options="skuOptions" />
+            <div v-else class="flex flex-wrap gap-2.5">
               <button
-                v-for="sku in activeSkus"
+                v-for="sku in displaySkus"
                 :key="sku.id"
                 type="button"
                 class="flex min-w-[86px] flex-col items-start gap-0.5 rounded-sm border-2 px-4 py-2.5 text-sm font-semibold"
@@ -163,6 +164,10 @@
               <Button class="h-12 flex-1 rounded-full text-[17px] font-bold" :disabled="!canPurchase" @click="buyNow"><Zap /> {{ t('productDetail.buyNow') }}</Button>
               <Button variant="outline" class="h-12 rounded-full text-[17px] font-bold" :disabled="!canPurchase" @click="addToCart"><ShoppingCart /> {{ t('productDetail.addToCart') }}</Button>
             </template>
+            <div v-if="canShareAffiliateLink" class="w-full space-y-1">
+              <Button variant="ghost" class="h-10 w-full rounded-full text-[15px] font-semibold" @click="copyAffiliateLink"><Link2 /> {{ t('productDetail.copyAffiliateLink') }}</Button>
+              <p v-if="affiliateRateHint" class="text-center text-xs text-muted-foreground">{{ affiliateRateHint }}</p>
+            </div>
           </div>
 
 
@@ -221,10 +226,13 @@
 <script setup lang="ts">
 import StorefrontPrice from '../../components/StorefrontPrice.vue'
 import StorefrontProductMeta from '../../components/StorefrontProductMeta.vue'
-import { onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
+import SkuPicker from './components/SkuPicker.vue'
+import { resolveSkuAvailableStock } from '../../utils/publicStock'
+import { soldOutLast } from './stockOrder'
 import { useI18n } from 'vue-i18n'
 import {
-  AlertCircle, ArrowLeft, ChevronRight, Minus, Package, Plus,
+  AlertCircle, ArrowLeft, ChevronRight, Link2, Minus, Package, Plus,
   RotateCw, ShoppingCart, Tag, Zap,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
@@ -271,11 +279,24 @@ const {
   categoryName,
   backToListTo,
   addToCart, buyNow, goLogin, loadProduct,
+  canShareAffiliateLink, copyAffiliateLink, affiliateRateHint,
   mobileBarShowMemberPrice, mobileBarMemberPriceDisplay,
   mobileBarShowSkuPromotionPrice, mobileBarSkuPromotionPriceDisplay,
   mobileBarShowSkuPrice, mobileBarSkuPriceDisplay,
   mobileBarShowProductPromotionPrice, mobileBarProductPromotionPriceDisplay, mobileBarProductPriceDisplay,
 } = useProductDetail({ onLoaded: () => setupMobileBarObserver() })
+
+const displaySkus = computed(() => soldOutLast<{ id: number | string }>(
+  activeSkus.value,
+  sku => resolveSkuAvailableStock(product.value, sku) === 0,
+))
+
+const skuOptions = computed(() => displaySkus.value.map(sku => ({
+  id: normalizeSkuId(sku.id),
+  label: skuDisplayText(sku),
+  stock: skuStockText(sku),
+  disabled: !isSkuPurchasable(sku),
+})))
 
 onUnmounted(() => {
   if (observer) {

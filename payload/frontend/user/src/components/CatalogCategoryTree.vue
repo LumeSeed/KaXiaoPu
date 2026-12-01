@@ -38,7 +38,7 @@ import { Search, LayoutGrid, Package, ChevronDown } from 'lucide-vue-next'
 import { getImageUrl } from '../utils/image'
 import { useLocalized } from '../composables/useProduct'
 import type { CategoryGroup, PublicCategory } from '../utils/category'
-const props = defineProps<{ groups: CategoryGroup[]; counts: Record<number, number>; selectedCategory: number | null; expandedParentIds: number[] }>()
+const props = defineProps<{ groups: CategoryGroup[]; counts: Partial<Record<number, number>>; selectedCategory: number | null; expandedParentIds: number[] }>()
 defineEmits<{ select: [id: number | null]; toggle: [id: number] }>()
 const { t } = useI18n()
 const { getLocalizedText } = useLocalized()

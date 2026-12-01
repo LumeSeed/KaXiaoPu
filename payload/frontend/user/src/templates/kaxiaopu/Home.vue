@@ -9,6 +9,7 @@
         <div class="catalog-layout grid items-start gap-5 lg:grid-cols-[300px_1fr] lg:gap-4">
           <VaultCategorySidebar
             :category-groups="categoryGroups"
+            :product-counts="categoryProductCounts"
             :selected-category="selectedCategory"
             :expanded-parent-ids="expandedParentIds"
             @select="selectCategory"
@@ -165,6 +166,7 @@ import { getImageUrl } from '../../utils/image'
 import { useLocalized } from '../../composables/useProduct'
 import { useProductList } from '../../composables/useProductList'
 import { useProductListGroups } from '../../composables/useProductListGroups'
+import { isSoldOutProduct, soldOutLast, soldOutLastByCategory } from './stockOrder'
 import { usePageSeo } from '../../composables/usePageSeo'
 import { useAppStore } from '../../stores/app'
 import VaultProductCard from './components/VaultProductCard.vue'
@@ -200,6 +202,7 @@ const {
   totalPages: listTotalPages,
   expandedParentIds,
   categoryGroups,
+  categoryProductCounts,
   categoryMap: listCategoryMap,
   selectCategory,
   toggleParentCategory,
@@ -207,9 +210,13 @@ const {
   clearSearch,
   initialize: listInitialize,
   cleanup: listCleanup,
-} = useProductList({ pageSize: 20, homeRouteName: 'home' })
+} = useProductList({ pageSize: 20, homeRouteName: 'home', includeCategoryProductCounts: true })
 
-const listProductGroups = useProductListGroups(listProducts, listCategoryMap)
+const groupedProducts = useProductListGroups(listProducts, listCategoryMap)
+const listProductGroups = computed(() => groupedProducts.value.map(group => ({
+  ...group,
+  products: soldOutLast(group.products, product => isSoldOutProduct(product)),
+})))
 
 const listPageWindow = computed(() => {
   const total = listTotalPages.value
@@ -266,7 +273,7 @@ const loadProducts = async () => {
   productsLoading.value = true
   try {
     const res = await productAPI.list({ page: 1, page_size: 15 })
-    products.value = res.data.data || []
+    products.value = soldOutLastByCategory(res.data.data || [])
   } catch (err) {
     console.error('Failed to load products:', err)
   } finally {

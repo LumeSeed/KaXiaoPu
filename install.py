@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import sys
 import tempfile
 
@@ -40,7 +41,13 @@ def atomic_write(path, data):
 
 def current_hash(root, entry):
     path = safe_path(root, entry['path'])
-    return digest(path.read_bytes(), entry['binary']) if path.is_file() else None
+    try:
+        mode = path.stat().st_mode
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(mode):
+        raise ValueError('Expected a regular file or an unused path: ' + entry['path'])
+    return digest(path.read_bytes(), entry['binary'])
 
 def load_manifest():
     manifest = json.loads((KIT / 'manifest.json').read_text(encoding='utf-8'))

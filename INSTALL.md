@@ -27,7 +27,7 @@
 | --- | --- |
 | Dujiao-Next | v1.6.1 |
 | 已验证基线提交 | `f7b4354f121bae4f265724c687042ebea1a5934a` |
-| 模板包 | 1.1.0 |
+| 模板包 | 1.1.1 |
 | Python | 3.9 或更高版本，用于安装工具 |
 | Node.js | 24.x，构建环境依据原项目要求 |
 | pnpm | **10.34.3**，与项目 `packageManager` 一致 |
@@ -42,6 +42,7 @@
 ```text
 kaxiaopu-reusable-v1.6.1/
 ├── README.md               本说明
+├── CHANGELOG.md            版本更新和升级说明
 ├── install.py              检查、安装、恢复源码
 ├── manifest.json           兼容基线与文件校验信息
 ├── payload/                模板及必要的接入文件
@@ -135,7 +136,7 @@ go vet ./...
 go test ./...
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
   -tags release,fullstack \
-  -ldflags '-s -w -X github.com/dujiao-next/internal/version.Version=v1.6.1-kaxiaopu-template-1.1.0' \
+  -ldflags '-s -w -X github.com/dujiao-next/internal/version.Version=v1.6.1-kaxiaopu-template-1.1.1' \
   -o build/dujiao-next ./cmd/server
 ```
 
@@ -169,7 +170,7 @@ go test ./...
 $env:CGO_ENABLED='0'
 $env:GOOS='linux'
 $env:GOARCH='amd64'
-go build -tags release,fullstack -ldflags '-s -w -X github.com/dujiao-next/internal/version.Version=v1.6.1-kaxiaopu-template-1.1.0' -o build/dujiao-next ./cmd/server
+go build -tags release,fullstack -ldflags '-s -w -X github.com/dujiao-next/internal/version.Version=v1.6.1-kaxiaopu-template-1.1.1' -o build/dujiao-next ./cmd/server
 Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED
 ```
 
@@ -182,7 +183,7 @@ Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED
 1. 备份现有程序、配置和一致性数据库快照。
 2. 将新程序上传为候选文件，沿用现有部署流程完成停服、替换、启动和健康检查。
 3. 保留原有数据库、上传目录、配置文件和反向代理设置。
-4. 在管理后台打开 **系统设置 → 模板与展示 → 店面模板**，选择 `kaxiaopu` 并保存。
+4. 在管理后台打开 **系统设置 → 模板与展示 → 店面模板**，选择 `kaxiaopu`。如需在首页显示分类侧栏，将商品布局设为 **列表模式**，然后保存。
 5. 访问前台 `/?template=reset`，取消当前浏览器的模板预览覆盖。
 
 不要通过上传文件覆盖正在运行的程序，也不要用 v1.6.1 程序直接降级较新系统。安装工具只备份源码，不负责备份线上数据库。
@@ -210,7 +211,7 @@ python install.py restore --project "D:\projects\dujiao-next" --backup "D:\proje
 
 Linux 使用 `python3` 和对应的 Linux 路径。恢复后需要重新构建、部署。恢复工具遇到安装后的文件被再次修改时会停止，以免覆盖后续工作。
 
-以后重新添加时，重复“检查 → 安装 → 构建 → 部署 → 后台启用”即可。官方升级可能覆盖自定义程序，升级前需要将模板合入目标版本并重新验证。
+从模板包 1.1.0 升级时，使用干净的 Dujiao-Next v1.6.1 源码，或使用 1.1.0 安装包及原备份撤销旧版接入，然后用 1.1.1 重新检查、安装、构建和部署。官方升级可能覆盖自定义程序，升级前需要将模板合入目标版本并重新验证。
 
 ## 常见问题
 
@@ -236,15 +237,16 @@ Linux 使用 `python3` 和对应的 Linux 路径。恢复后需要重新构建�
 
 ## 验证范围
 
-模板接入包曾在干净的官方 v1.6.1 基线上验证：
+模板包 1.1.1 在干净的官方 v1.6.1 基线上完成了以下验证。
 
 - 用户前台 87 项测试、管理后台 55 项测试通过。
 - 前台与 fullstack 后台构建通过。
 - 设置相关测试、公开配置接口测试、架构检查及 `go vet` 通过。
 - Linux amd64 一体化编译通过。
-- 安装工具的重复安装、恢复和修改冲突保护通过。
+- 分类计数保留默认响应，并通过父子分类、空分类和分销站可见性测试。
+- 安装工具通过重复安装、逐字节恢复和同名目录冲突预检。手工补丁与安装载荷一致。
 
-全量 `go test ./...` 在验证时**未全部通过**，涉及 Windows/CGO 环境及数据库集成测试，具体以配套 `validation.json` 为准。通用包未做真实支付验证；上述结果不代表任意版本、环境或自定义源码都已验证。
+在 macOS ARM64 上使用 `CGO_ENABLED=0` 运行全量 `go test ./...` 时，有 13 项上游合规用例因 SQLite 驱动需要 CGO 而失败。PostgreSQL 集成和真实支付未验证。详见配套 `validation.json`。
 
 ## 开源与分发
 

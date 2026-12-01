@@ -25,6 +25,7 @@
         <!-- 分类：使用 VaultCategorySidebar，移动端自动变横向 chips -->
         <VaultCategorySidebar
           :category-groups="categoryGroups"
+          :product-counts="categoryProductCounts"
           :selected-category="selectedCategory"
           :expanded-parent-ids="expandedParentIds"
           @select="selectCategory"
@@ -41,7 +42,7 @@
         <template v-else-if="products.length">
           <div class="store-product-grid grid gap-4 grid-cols-[repeat(auto-fill,minmax(228px,1fr))]">
             <VaultProductCard
-              v-for="(product, idx) in products"
+              v-for="(product, idx) in displayProducts"
               :key="product.id"
               :product="product"
               :index="idx"
@@ -86,6 +87,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight, PackageOpen, Search, SearchX, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useProductList } from '../../composables/useProductList'
+import { soldOutLastByCategory } from './stockOrder'
 import { usePageSeo } from '../../composables/usePageSeo'
 import { useLocalized } from '../../composables/useProduct'
 import type { PublicCategory } from '../../utils/category'
@@ -113,6 +115,7 @@ const {
   totalPages,
   expandedParentIds,
   categoryGroups,
+  categoryProductCounts,
   categoryMap,
   selectCategory,
   toggleParentCategory,
@@ -120,7 +123,9 @@ const {
   clearSearch,
   initialize,
   cleanup,
-} = useProductList({ pageSize: 12, homeRouteName: 'products' })
+} = useProductList({ pageSize: 12, homeRouteName: 'products', includeCategoryProductCounts: true })
+
+const displayProducts = computed(() => soldOutLastByCategory(products.value))
 
 const catName = (cat: PublicCategory) => getLocalizedText(cat.name) || cat.slug || ''
 

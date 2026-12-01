@@ -1,9 +1,9 @@
 {
   "package": "kaxiaopu",
-  "package_version": "1.1.0",
+  "package_version": "1.1.1",
   "base_version": "v1.6.1",
   "base_commit": "f7b4354f121bae4f265724c687042ebea1a5934a",
-  "integration_files": 60,
+  "integration_files": 70,
   "templates": [
     "classic",
     "vault",
@@ -14,12 +14,17 @@
     "check",
     "install",
     "repeat install",
-    "restore to byte-identical sources",
-    "install and restore conflict protection"
+    "restore regular files byte for byte",
+    "reject directory collision before backup",
+    "manual patch matches every payload file"
   ],
   "user_tests_passed": 87,
   "admin_tests_passed": 55,
+  "catalog_regression": "passed (legacy response, root and child counts, empty categories, active catalog and reseller exclusions)",
+  "go_vet": "passed",
   "linux_amd64_fullstack_build": "passed",
-  "go_full_windows": "not fully passed; CGO SQLite and OS-specific tests",
-  "real_payment_tested": false
+  "go_full_macos_arm64": "13 existing compliance cases require CGO-enabled SQLite; other executed cases passed",
+  "postgres_integration_tested": false,
+  "real_payment_tested": false,
+  "storefront_regression": "SKU search, in-category stock ordering, original category grouping, and configured currency display"
 }

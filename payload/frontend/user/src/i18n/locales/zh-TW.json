@@ -234,6 +234,8 @@
     "buyNow": "立即購買",
     "fulfillmentLabel": "交付方式",
     "skuTitle": "選擇規格",
+    "skuSearch": "搜尋規格",
+    "skuNoMatches": "沒有符合的規格",
     "skuRequired": "請先選擇商品規格再購買",
     "skuFallback": "預設規格",
     "skuStockUnlimited": "庫存不限",
